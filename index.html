@@ -64,6 +64,10 @@ main{padding-bottom:130px}
 .pre{display:flex;gap:4px;width:100%}.pre button{flex:1;padding:7px 0}
 #tbar.fin{background:var(--ok);color:#fff}
 #tbar.fin #td{color:#fff}
+.bk{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px;font-size:13px}
+.bk b{font-size:14px}.bk .st{color:var(--mut);margin:4px 0 8px}
+.bk .row{display:flex;gap:6px;margin-top:6px}
+.bk input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -79,6 +83,11 @@ main{padding-bottom:130px}
 <div id="prog"></div>
 <div id="days"></div>
 <div class="foot"><button class="b" id="reset">Reset week</button></div>
+<div class="bk"><b>Cloud backup</b><div class="st" id="bst">Not backed up yet</div>
+<div class="row"><input id="bcode" readonly aria-label="Your sync code"><button class="b" id="bcopy">Copy</button></div>
+<div class="mu" style="color:var(--mut);margin-top:4px">Save this code somewhere safe (notes app). It is the only way to restore your data.</div>
+<div class="row"><button class="b" id="bnow">Back up now</button></div>
+<div class="row"><input id="brin" placeholder="Paste a sync code to restore"><button class="b" id="brest">Restore</button></div></div>
 </main>
 <div id="tbar"><div id="tp"></div><div class="tw"><span id="td">1:30</span><button class="b" id="tgo">Start</button><button class="b" id="tadd">+15s</button><button class="b" id="trs">Reset</button><div class="pre"><button class="b" data-p="30">0:30</button><button class="b" data-p="60">1:00</button><button class="b" data-p="90">1:30</button><button class="b" data-p="120">2:00</button><button class="b" data-p="180">3:00</button></div></div></div>
 <script>
@@ -190,6 +199,23 @@ else return;
 if(p.hist.length>30)p.hist.shift();save();pdraw()});
 tdraw();
 render();pdraw();
+var SB_URL="https://cgjkswbotcaoexaewtiy.supabase.co",SB_KEY="sb_publishable_UgLxx62POJyC_x0JFUMLDg_Kk_IiW_2",CK="climbSyncCode",bt=null;
+function getCode(){var c=null;try{c=localStorage.getItem(CK)}catch(e){}
+if(!c||c.length<24){var a=new Uint8Array(20);crypto.getRandomValues(a);c=Array.prototype.map.call(a,function(x){return"abcdefghjkmnpqrstuvwxyz23456789"[x%31]}).join("");c=c.slice(0,5)+"-"+c.slice(5,10)+"-"+c.slice(10,15)+"-"+c.slice(15,20)+"-"+(Math.random().toString(36).slice(2,8));try{localStorage.setItem(CK,c)}catch(e){}}return c}
+function bset(t){document.getElementById("bst").textContent=t}
+function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function backup(){bset("Backing up\u2026");return rpc("save_backup",{p_code:getCode(),p_data:S}).then(function(){bset("Backed up "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}).catch(function(){bset("Backup failed (offline?). Will retry on your next change.")})}
+function sched(){clearTimeout(bt);bt=setTimeout(backup,2500)}
+var _save=save;save=function(){_save();sched()};
+document.getElementById("bcode").value=getCode();
+document.getElementById("bcopy").onclick=function(){var i=document.getElementById("bcode");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}bset("Sync code copied")};
+document.getElementById("bnow").onclick=backup;
+document.getElementById("brest").onclick=function(){var c=document.getElementById("brin").value.trim();if(c.length<24){bset("That code looks too short");return}
+bset("Restoring\u2026");rpc("load_backup",{p_code:c}).then(function(r){if(!r||!r.length){bset("No backup found for that code");return}
+if(!confirm("Replace this device's data with the backup from "+new Date(r[0].updated_at).toLocaleString()+"?"))return;
+S=r[0].data;if(!S.prog)S.prog={step:0,clean:0,hist:[]};try{localStorage.setItem(CK,c)}catch(e){}document.getElementById("bcode").value=c;_save();render();pdraw();bset("Restored from backup")}).catch(function(){bset("Restore failed. Check the code and your connection.")})};
+getCode();
+sched();
 if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 </script>
 </body>
