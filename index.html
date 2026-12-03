@@ -102,6 +102,8 @@ body{overscroll-behavior-y:contain}
 #tabs button.on{color:var(--lift)}
 #tabs svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 body.tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.kb #tabs{display:none!important}
+body.kb.tabs main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 body.tabs #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .sq{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:10px;-webkit-appearance:none;appearance:none}
 .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.chip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}.chip.on{background:var(--pri);color:var(--onpri);border-color:transparent}
@@ -442,6 +444,9 @@ return nx()}
 function sendDel(cid){if(!confirm("Remove this send?"))return;rpc("delete_send",{p_code:getCode(),p_client_id:cid}).then(loadGoals).catch(function(){toast("Couldn’t remove it. Check your connection.")})}
 
 document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;XK=null;ED=null;SEND=null;render();window.scrollTo(0,0);if(TAB==="workouts")loadCat();if(TAB==="goals")loadGoals()});
+function kbHide(on){document.body.classList.toggle("kb",on)}
+document.addEventListener("focusin",function(e){if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))kbHide(true)});
+document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;kbHide(!!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))},50)});
 APP.addEventListener("input",function(e){if(e.target.id==="wq"){WQ=e.target.value;var el=document.getElementById("wlist");if(el)el.innerHTML=wlistHtml()}});
 APP.addEventListener("change",function(e){if(e.target.id==="sgr"&&SEND)SEND.grade=e.target.value;if(e.target.id==="sdt"&&SEND)SEND.date=e.target.value});
 APP.addEventListener("click",function(e){var t=e.target.closest("button,[data-day],[data-av],[data-ps],[data-ex],a");if(!t)return;if(t.tagName==="A")return;var d=t.dataset,id=t.id;
