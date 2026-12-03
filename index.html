@@ -174,7 +174,7 @@ function pdate(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function fdate(s){return pdate(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on")},2200)}
-function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()})}
+function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.text().then(function(t){return t?JSON.parse(t):null})})}
 function getCode(){var c=null;try{c=localStorage.getItem(CK)}catch(e){}
 if(!c||c.length<24){var a=new Uint8Array(20);crypto.getRandomValues(a);c=Array.prototype.map.call(a,function(x){return"abcdefghjkmnpqrstuvwxyz23456789"[x%31]}).join("");c=c.slice(0,5)+"-"+c.slice(5,10)+"-"+c.slice(10,15)+"-"+c.slice(15,20)+"-"+Math.random().toString(36).slice(2,8);try{localStorage.setItem(CK,c)}catch(e){}}return c}
 function bset(t){BST=t;var el=document.getElementById("bst");if(el)el.textContent=t}
