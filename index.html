@@ -68,6 +68,11 @@ main{padding-bottom:130px}
 .bk b{font-size:14px}.bk .st{color:var(--mut);margin:4px 0 8px}
 .bk .row{display:flex;gap:6px;margin-top:6px}
 .bk input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.ar .it2{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
+.ar .it2 .wk{flex:1}.ar .it2 span.m{color:var(--mut);font-size:12px}
+.ar pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;max-height:340px;overflow:auto;margin:8px 0}
+.ar input[type=date]{font:inherit;font-size:13px;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.ar .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -83,6 +88,10 @@ main{padding-bottom:130px}
 <div id="prog"></div>
 <div id="days"></div>
 <div class="foot"><button class="b" id="reset">Reset week</button></div>
+<div class="bk ar" id="ar"><b>Weekly archive</b>
+<div class="st">Save this week's plan and what you completed, then browse or restore past weeks.</div>
+<div class="row"><label for="awk" style="color:var(--mut)">Week starting</label><input type="date" id="awk"><button class="b" id="afin">Archive this week</button></div>
+<div id="alist" class="st">Loading archive\u2026</div><div id="aview" style="display:none"></div></div>
 <div class="bk"><b>Cloud backup</b><div class="st" id="bst">Not backed up yet</div>
 <div class="row"><input id="bcode" readonly aria-label="Your sync code"><button class="b" id="bcopy">Copy</button></div>
 <div class="mu" style="color:var(--mut);margin-top:4px">Save this code somewhere safe (notes app). It is the only way to restore your data.</div>
@@ -216,6 +225,50 @@ if(!confirm("Replace this device's data with the backup from "+new Date(r[0].upd
 S=r[0].data;if(!S.prog)S.prog={step:0,clean:0,hist:[]};try{localStorage.setItem(CK,c)}catch(e){}document.getElementById("bcode").value=c;_save();render();pdraw();bset("Restored from backup")}).catch(function(){bset("Restore failed. Check the code and your connection.")})};
 getCode();
 sched();
+var AR_CUR=null;
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function monOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function pdate(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function fdate(s){return pdate(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function counts(){var t=0,k=0;S.days.forEach(function(d){if(d.types.join()!=="rest"){t+=d.items.length;k+=d.items.filter(function(x){return x.d}).length}});return[k,t]}
+function mkTranscript(ws){var c=counts(),L=[];
+L.push("WEEK OF "+fdate(ws).toUpperCase());
+L.push("Completed "+c[0]+" of "+c[1]+" planned items"+(c[1]?" ("+Math.round(c[0]/c[1]*100)+"%)":""));
+L.push("One-arm progression: step "+(S.prog.step+1)+" of "+LAD.length+", "+LAD[S.prog.step].n);
+if(S.prog.hist&&S.prog.hist.length)L.push("Recent progression log: "+S.prog.hist.slice(-5).join(", "));
+L.push("");
+S.days.forEach(function(d,i){var nm=d.types.map(function(t){return TYPES[t].l}).join(" + ");var k=d.items.filter(function(x){return x.d}).length;
+L.push(NAMES[i].toUpperCase()+": "+nm+(d.types.join()!=="rest"?" ("+k+"/"+d.items.length+" done)":""));
+d.items.forEach(function(x){L.push("  ["+(x.d?"x":" ")+"] "+x.n+(x.g?"  >> logged: "+x.g:""))});
+if(d.note)L.push("  Notes: "+d.note);
+L.push("")});
+return L.join("\n")}
+function alist(){var el=document.getElementById("alist");
+rpc("list_archives",{p_code:getCode()}).then(function(r){
+if(!r.length){el.textContent="No archived weeks yet.";return}
+el.innerHTML=r.map(function(a){var p=a.total?Math.round(a.completed/a.total*100):0;return'<div class="it2" data-av="'+a.id+'"><span class="wk">Week of '+esc(fdate(a.week_start))+'</span><span class="m">'+a.completed+'/'+a.total+' \u00b7 '+p+'%</span></div>'}).join("")}).catch(function(){el.textContent="Couldn't load the archive (offline?)."})}
+function aclose(){document.getElementById("aview").style.display="none";AR_CUR=null}
+function aopen(id){var v=document.getElementById("aview");v.style.display="block";v.textContent="Loading\u2026";
+rpc("get_archive",{p_code:getCode(),p_id:id}).then(function(r){if(!r.length){v.textContent="Not found.";return}
+AR_CUR={id:id,r:r[0]};v.innerHTML='<b>Week of '+esc(fdate(r[0].week_start))+'</b><pre id="atx"></pre><div class="row"><button class="b" id="arest">Restore to current week</button><button class="b" id="acopy">Copy transcript</button><button class="b" id="adel">Delete</button><button class="b" id="aclose">Close</button></div>';
+document.getElementById("atx").textContent=r[0].transcript;v.scrollIntoView({block:"nearest"})}).catch(function(){v.textContent="Couldn't load that week."})}
+document.getElementById("awk").value=ymd(monOf(new Date()));
+document.getElementById("afin").onclick=function(){var ws=document.getElementById("awk").value;if(!ws){bset("Pick the week's start date");return}
+var c=counts();bset("Archiving\u2026");
+rpc("archive_week",{p_code:getCode(),p_week_start:ws,p_data:S,p_transcript:mkTranscript(ws),p_completed:c[0],p_total:c[1]}).then(function(){
+bset("Archived week of "+fdate(ws));alist();
+if(confirm("Archived. Start a fresh week now?\n\nThis clears checkmarks, logs and notes. Your one-arm progression step is kept.")){S=fresh();save();render();pdraw();window.scrollTo(0,0)}}).catch(function(){bset("Archive failed. Check your connection and try again.")})};
+document.getElementById("ar").addEventListener("click",function(e){var t=e.target,row=t.closest&&t.closest("[data-av]");
+if(row){aopen(+row.dataset.av);return}
+if(!AR_CUR)return;
+if(t.id==="aclose")aclose();
+else if(t.id==="acopy"){try{navigator.clipboard.writeText(AR_CUR.r.transcript);bset("Transcript copied")}catch(x){bset("Copy not available here")}}
+else if(t.id==="adel"){if(confirm("Delete this archived week permanently?"))rpc("delete_archive",{p_code:getCode(),p_id:AR_CUR.id}).then(function(){aclose();alist();bset("Archive deleted")}).catch(function(){bset("Delete failed")})}
+else if(t.id==="arest"){var d=AR_CUR.r.data;if(!d||!d.days||d.days.length!==7){bset("That archive can't be restored");return}
+if(!confirm("Replace the current week with the week of "+fdate(AR_CUR.r.week_start)+"? Your one-arm progression step stays as it is now."))return;
+var pg=S.prog;S=d;S.prog=pg;S.v=2;S.open=-1;S.days.forEach(function(dy){if(!dy.types){dy.types=[dy.type]}dy.items.forEach(function(x){if(x.p)x.n=progTxt()})});
+var wk=fdate(AR_CUR.r.week_start);save();render();pdraw();aclose();window.scrollTo(0,0);bset("Restored week of "+wk)}})
+alist();
 if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 </script>
 </body>
