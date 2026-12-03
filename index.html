@@ -163,7 +163,7 @@ var PLAN=jget(PK,[]),LAST=jget(LKK,{}),OUT=jget(OK,[]),WL=[],AL=null,P=null,AC=n
 var APP=document.getElementById("app");
 var OPEN=(new Date().getDay()+6)%7;
 var TK="climbTypes",CTK="climbCat",GK="climbGoals",SK="climbSendOut";
-var TAB="home",XK=null,TYPES=jget(TK,{}),CAT=jget(CTK,null),GOALS=jget(GK,null),HIST={},SOUT=jget(SK,[]),WQ="",WC="all",ED=null,SEND=null,HMORE=false,CATERR=false,CM={},WKINFO=null,ST=false,LG=null,ACCT=jget("climbAcct",null),NAME=jget("climbName",""),NPEND=jget("climbNamePend",false),LPT=null;
+var TAB="home",XK=null,TYPES=jget(TK,{}),CAT=jget(CTK,null),GOALS=jget(GK,null),HIST={},SOUT=jget(SK,[]),WQ="",WC="all",ED=null,SEND=null,HMORE=false,CATERR=false,CM={},WKINFO=null,ST=false,LG=null,ACCT=jget("climbAcct",null),NAME=jget("climbName",""),NPEND=jget("climbNamePend",false);
 function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function kOf(r){return r.exercise_key||slug(r.name)}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -462,28 +462,35 @@ function drawSettings(){var h='<div id="ptr"></div><div class="ph"><button class
 h+='<div style="display:flex;justify-content:center;margin:14px 0 12px"><div class="avb big'+(ini(NAME)?"":" g")+'">'+avInner()+'</div></div>';
 h+='<div class="card"><b>Profile</b><label class="sub" for="stn" style="display:block;margin:8px 0 0">Name</label><div class="row"><input id="stn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" value="'+esc(NAME)+'"><button class="b" data-ac="name">Save</button></div></div>';
 if(ACCT){h+='<div class="card"><b>Account</b><div class="st">Signed in as <b>'+esc(ACCT.email)+'</b></div><div class="st" id="bst">'+esc(BST||"Your logs save to the cloud as you finish workouts.")+'</div><div class="row"><button class="b" id="bnow">Back up now</button><button class="b" data-ac="out">Sign out</button></div></div>'}
-else{h+='<div class="card"><b>Account</b><div class="st" id="bst">'+esc(BST||"Not signed in. Your data is saved under the code below on this phone.")+'</div><div class="st">Sign in with your email to link this data to you. Then you can restore it on any phone.</div><div class="row"><button class="b" data-ac="signin" style="background:var(--pri);color:var(--onpri);border-color:var(--pri)">Sign in or create account</button></div><div class="row"><button class="b" id="bnow">Back up now</button></div></div>'}
+else{h+='<div class="card"><b>Account</b><div class="st" id="bst">'+esc(BST||"Not signed in. Your data is saved under the code below on this phone.")+'</div><div class="st">Sign in with email and password to link this data to you. Then you can restore it on any phone.</div><div class="row"><button class="b" data-ac="signin" style="background:var(--pri);color:var(--onpri);border-color:var(--pri)">Sign in or create account</button></div><div class="row"><button class="b" id="bnow">Back up now</button></div></div>'}
 h+='<div class="card"><b>Sync code</b><div class="row"><input id="bcode" readonly aria-label="Your sync code" value="'+esc(getCode())+'"><button class="b" id="bcopy">Copy</button></div><div class="st">This code is the key to your data. '+(ACCT?'Your account remembers it for you.':'Save it somewhere safe.')+'</div><div class="row"><input id="brin" placeholder="Paste a sync code to restore"><button class="b" id="brest">Restore</button></div></div>';
 APP.innerHTML=h}
 function lgHtml(){var L=LG,b='<div class="ovl"><div class="sheet">';
-if(L.step==="email")return b+'<div class="pn" style="text-align:left">Sign in</div><div class="sub" style="margin:4px 0 8px">Enter your email. We will send a link that signs you in. New here? The same step creates your account.</div><label class="sub" for="lem" style="display:block">Email</label><input id="lem" class="sq" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com" value="'+esc(L.email||"")+'" style="margin-bottom:0">'+(L.err?'<div class="msg er">'+esc(L.err)+'</div>':"")+'<div class="btns"><button class="bt" data-ac="lx">Cancel</button><button class="bt pri" data-ac="send">Send link</button></div></div></div>';
-if(L.step==="busy")return b+'<div class="pn" style="text-align:left">Sending…</div><div class="sub">One moment.</div></div></div>';
-if(L.step==="wait")return b+'<div class="pn" style="text-align:left">Check your email</div><div class="sub" style="margin:4px 0 8px">We sent a sign-in link to <b>'+esc(L.email)+'</b>. Open it on this phone, then come back here. This screen finishes by itself.</div><div class="msg mut">Waiting for you to tap the link…</div><div class="btns"><button class="bt" data-ac="lx">Cancel</button><button class="bt" data-ac="send">Send again</button></div></div></div>';
+if(L.step==="form"){var up=L.mode==="up";return b+'<div class="pn" style="text-align:left">'+(up?"Create account":"Sign in")+'</div><div class="seg2" style="margin:8px 0"><button data-ac="mi" class="'+(up?"":"on")+'">Sign in</button><button data-ac="mu" class="'+(up?"on":"")+'">Create account</button></div><label class="sub" for="lem" style="display:block">Email</label><input id="lem" class="sq" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com" value="'+esc(L.email||"")+'" style="margin-bottom:8px"><label class="sub" for="lpw" style="display:block">Password'+(up?" (8 or more characters)":"")+'</label><div class="row" style="margin-top:0"><input id="lpw" class="sq" type="'+(L.show?"text":"password")+'" autocomplete="'+(up?"new-password":"current-password")+'" autocapitalize="off" value="'+esc(L.pw||"")+'" style="flex:1;margin-bottom:0"><button class="b" data-ac="pwshow">'+(L.show?"Hide":"Show")+'</button></div>'+(up?'<div class="msg mut">Your existing data links to this account right away.</div>':"")+(L.err?'<div class="msg er">'+esc(L.err)+'</div>':"")+'<div class="btns"><button class="bt" data-ac="lx">Cancel</button><button class="bt pri" data-ac="auth"'+(L.busy?" disabled":"")+'>'+(L.busy?"One moment…":(up?"Create account":"Sign in"))+'</button></div></div></div>'}
 if(L.step==="restore"){var r=L.res;return b+'<div class="pn" style="text-align:left">Restore your data?</div><div class="sub" style="margin:4px 0 8px">This account has <b>'+(r.weeks||0)+(r.weeks===1?" week":" weeks")+'</b> of history ('+(r.logs||0)+' logs). This phone has '+(r.local_logs||0)+' workouts logged under a different code. Nothing is deleted either way.</div><div class="btns" style="flex-direction:column"><button class="bt pri" data-ac="ry">Use my account data</button><button class="bt" data-ac="rn">Keep this phone separate (stay signed out)</button></div></div></div>'}
 return b+'<div class="pn" style="text-align:left">Sign-in problem</div><div class="sub" style="margin:4px 0 8px">'+esc(L.msg||"Something went wrong.")+'</div><div class="btns"><button class="bt pri" data-ac="lx">Close</button></div></div></div>'}
 function rid32(){return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
-function lsend(){var el=document.getElementById("lem"),em=((el&&el.value)||(LG&&LG.email)||"").trim();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){LG={step:"email",email:em,err:"Enter a valid email address."};render();return}
-var rid=rid32();LG={step:"busy",email:em};render();
-rpc("register_login",{p_rid:rid,p_code:getCode(),p_name:NAME||null}).then(function(){var ru=location.origin+location.pathname+"?r="+rid;return fetch(SB_URL+"/auth/v1/otp?redirect_to="+encodeURIComponent(ru),{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:em,create_user:true})})}).then(function(r){
-if(r.ok){LG={step:"wait",email:em,rid:rid};clearInterval(LPT);LPT=setInterval(lpoll,3000);render();return}
-LG={step:"email",email:em,err:r.status===429?"Too many emails. Wait a minute and try again.":"Couldn't send the email. Check the address and try again."};render()}).catch(function(){LG={step:"email",email:em,err:"No connection. Try again."};render()})}
-function lpoll(){if(!LG||LG.step!=="wait"){clearInterval(LPT);return}
-rpc("poll_login",{p_rid:LG.rid}).then(function(r){if(!LG||LG.step!=="wait"||!r)return;
-if(r.status==="done"){clearInterval(LPT);if(r.mode==="restore"){LG={step:"restore",res:r}}else{accSet(r);LG=null;toast("Signed in");loadAll()}render()}
-else if(r.status==="error"){clearInterval(LPT);LG={step:"err",msg:r.error==="claimed"?"That sync code is already linked to another account.":"Sign-in failed. Try again."};render()}
-else if(r.status==="expired"){clearInterval(LPT);LG={step:"email",email:LG.email,err:"The link expired. Send a new one."};render()}}).catch(function(){})}
-document.addEventListener("visibilitychange",function(){if(!document.hidden)lpoll()});
+function lform(){var e=document.getElementById("lem"),p=document.getElementById("lpw");if(e)LG.email=e.value.trim();if(p)LG.pw=p.value}
+function lauth(){lform();var L=LG,em=L.email||"",pw=L.pw||"",up=L.mode==="up";
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){L.err="Enter a valid email address.";render();return}
+if(up&&pw.length<8){L.err="Use at least 8 characters for the password.";render();return}
+if(!pw){L.err="Enter your password.";render();return}
+L.err="";L.busy=true;render();
+function fail(m){LG={step:"form",mode:L.mode,email:em,pw:pw,show:L.show,err:m};render()}
+fetch(SB_URL+(up?"/auth/v1/signup":"/auth/v1/token?grant_type=password"),{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,s:r.status,j:j}})}).then(function(x){
+if(!x.ok){var c=x.j&&(x.j.error_code||x.j.code||x.j.msg||x.j.error_description||"");c=String(c);
+if(x.s===429||/rate/i.test(c))return fail("Too many attempts. Wait a minute and try again.");
+if(up&&/exists|registered/i.test(c))return fail("That email already has an account. Use Sign in.");
+if(!up&&/invalid|credentials/i.test(c))return fail("Wrong email or password.");
+if(/weak|password/i.test(c)&&up)return fail("That password is too weak. Try a longer one.");
+return fail("Couldn't sign in. Check your details and try again.")}
+if(!x.j.access_token)return fail("Sign-up needs an email confirmation. In Supabase, turn off Confirm email, then try again.");
+var tok=x.j.access_token,rid=rid32();
+return rpc("register_login",{p_rid:rid,p_code:getCode(),p_name:NAME||null}).then(function(){return fetch(SB_URL+"/rest/v1/rpc/complete_login",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({p_rid:rid})})}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.ok){LG={step:"err",msg:j&&j.error==="claimed"?"That sync code is already linked to another account.":"Sign-in failed. Try again."};render();return}
+return rpc("poll_login",{p_rid:rid}).then(function(r){lfin(r)})})}).catch(function(){fail("No connection. Try again.")})}
+function lfin(r){if(!r||r.status!=="done"){LG={step:"err",msg:"Sign-in failed. Try again."};render();return}
+if(r.mode==="restore"){LG={step:"restore",res:r}}else{accSet(r);LG=null;toast("Signed in");loadAll()}render()}
 function accSet(r){ACCT={email:r.email,name:r.name||null};jset("climbAcct",ACCT);if(r.name){NAME=r.name;jset("climbName",NAME)}else if(NAME){rpc("set_account_name",{p_code:getCode(),p_name:NAME}).catch(function(){NPEND=true;jset("climbNamePend",true)})}}
 function loadAccount(){if(!ACCT)return Promise.resolve();var c=getCode(),before=JSON.stringify([ACCT,NAME]);
 var pr=(NPEND&&NAME)?rpc("set_account_name",{p_code:c,p_name:NAME}).then(function(){NPEND=false;jset("climbNamePend",false)}):rpc("get_account",{p_code:c}).then(function(a){if(!a){ACCT=null;jset("climbAcct",null);return}ACCT={email:a.email,name:a.name};jset("climbAcct",ACCT);if(a.name&&a.name!==NAME){NAME=a.name;jset("climbName",NAME)}});
@@ -492,19 +499,10 @@ function nameSave(){var el=document.getElementById("stn"),v=((el&&el.value)||"")
 if(ACCT){NPEND=true;jset("climbNamePend",true);rpc("set_account_name",{p_code:getCode(),p_name:v}).then(function(){NPEND=false;jset("climbNamePend",false);toast("Name saved")}).catch(function(){toast("Saved on this phone. It will sync later.")})}else toast("Name saved");render()}
 function restoreAcct(){var r=LG.res;try{localStorage.setItem(CK,r.code)}catch(e){}
 accSet(r);rpc("load_backup",{p_code:r.code}).then(function(rows){var dd=rows&&rows[0]&&rows[0].data;S={v:3,prog:(dd&&dd.prog)||{step:0,clean:0,hist:[]}};jset(KEY,S)},function(){}).then(function(){AL=null;LG=null;HIST={};CAT=null;GOALS=null;toast("Restored your account data");render();loadAll()})}
-function acAct(a){if(a==="name")nameSave();else if(a==="signin"){LG={step:"email",email:""};render()}
-else if(a==="send")lsend();else if(a==="lx"){clearInterval(LPT);LG=null;render()}
+function acAct(a){if(a==="name")nameSave();else if(a==="signin"){LG={step:"form",mode:"in",email:"",pw:"",show:false};render()}
+else if(a==="auth")lauth();else if(a==="mi"||a==="mu"){lform();LG.mode=a==="mu"?"up":"in";LG.err="";render()}else if(a==="pwshow"){lform();LG.show=!LG.show;render()}else if(a==="lx"){LG=null;render()}
 else if(a==="ry")restoreAcct();else if(a==="rn"){LG=null;toast("Staying signed out");render()}
 else if(a==="out"){if(!confirm("Sign out? Your workouts stay on this phone and in the cloud."))return;ACCT=null;jset("climbAcct",null);toast("Signed out");render()}}
-function landing(){var q=new URLSearchParams(location.search),rid=q.get("r"),hp=new URLSearchParams(location.hash.replace(/^#/,"")),tok=hp.get("access_token"),er=hp.get("error_description");
-document.getElementById("tabs").style.display="none";
-function show(t,m){APP.innerHTML='<div class="card" style="margin-top:40px;text-align:center"><b>'+t+'</b><div class="st" style="margin-top:8px">'+m+'</div></div>'}
-try{history.replaceState(null,"",location.pathname)}catch(e){}
-if(!tok){show("Sign-in link problem",esc(er||"This link is invalid or has expired. Go back to the app and send a new one."));return}
-show("Signing you in…","One moment.");
-fetch(SB_URL+"/rest/v1/rpc/complete_login",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({p_rid:rid})}).then(function(r){return r.json()}).then(function(j){
-if(j&&j.ok)show("You are signed in","Go back to the Climb + Lift app on your home screen. It finishes signing in by itself. You can close this tab.");
-else show("Couldn't finish sign-in",j&&j.error==="claimed"?"That sync code is already linked to another account.":"This link expired. Send a new one from the app.")}).catch(function(){show("No connection","Check your connection and open the link again.")})}
 APP.addEventListener("click",function(e){var t=e.target.closest("button,[data-day],[data-av],[data-ps],[data-ex],a");if(!t)return;if(t.tagName==="A")return;var d=t.dataset,id=t.id;
 if(d.tab){TAB=d.tab;XK=null;ST=false;ED=null;SEND=null;render();window.scrollTo(0,0);return}
 if(d.day!==undefined){OPEN=OPEN===+d.day?-1:+d.day;render();return}
@@ -550,7 +548,7 @@ document.addEventListener("touchend",function(){if(y0==null)return;y0=null;if(pu
 window.doRefresh=doRefresh;
 function doRefresh(){return loadAll().then(function(){if(XK)loadHist(XK);toast(PLANERR?"Couldn't refresh. Check your connection.":"Updated")})}
 })();
-if((new URLSearchParams(location.search)).get("r")&&/access_token|error/.test(location.hash)){landing()}else{render();loadAll()}
+render();loadAll()
 if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 </script>
 </body>
