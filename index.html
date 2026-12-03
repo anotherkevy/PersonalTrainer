@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Climb Week">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#d9622b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Climb + Lift Week Tracker</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a63;--bd:#e3e0d6;--climb:#d9622b;--lift:#2f6f8f;--rest:#8a8a80;--ok:#3d8b4f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161614;--card:#222220;--tx:#f0eee8;--mut:#a09f96;--bd:#35342f;--climb:#f08a54;--lift:#6fb3d4;--rest:#9a9a90;--ok:#6cc47f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161614;--card:#222220;--tx:#f0eee8;--mut:#a09f96;--bd:#35342f;--climb:#f08a54;--lift:#6fb3d4;--rest:#9a9a90;--ok:#6cc47f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.hint{font-size:12px;color:var(--mut);margin:0 0 14px}
+.day{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--rest);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.day.climb{border-left-color:var(--climb)}.day.lift{border-left-color:var(--lift)}
+.hd{display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer}
+.hd .nm{font-weight:600;width:42px}
+.hd select{flex:1;min-width:0;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.hd .pg{font-size:12px;color:var(--mut);min-width:34px;text-align:right}
+.bd{display:none;padding:0 12px 12px}.day.open .bd{display:block}
+.it{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}
+.it input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.it .t{flex:1;min-width:0}.it.done .t{text-decoration:line-through;color:var(--mut)}
+.it input[type=text]{width:38%;font:inherit;font-size:13px;padding:5px 7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input,textarea{flex:1;font:inherit;font-size:14px;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-width:0}
+textarea{width:100%;margin-top:8px;resize:vertical}
+button.b{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer}
+.foot{text-align:center;margin:16px 0}
+main{padding-bottom:130px}
+#prog{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+#prog .seg{display:flex;gap:3px;margin:8px 0}#prog .seg i{flex:1;height:6px;border-radius:3px;background:var(--bd)}#prog .seg i.dn{background:var(--ok)}#prog .seg i.cur{background:var(--lift)}
+#prog .mu{color:var(--mut);font-size:12px;margin-top:4px}
+#prog .rdy{margin-top:8px;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--ok)}
+#prog .pb2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#prog .go{background:var(--ok);color:#fff;border-color:var(--ok)}
+#prog details{margin-top:8px;font-size:13px}#prog summary{cursor:pointer;color:var(--mut)}
+#prog .ls{padding:6px 4px;border-top:1px solid var(--bd);cursor:pointer}#prog .ls.cur{font-weight:600;color:var(--lift)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
+.chip{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer}
+.chip.on{border-color:var(--lift);color:var(--lift);font-weight:600;background:var(--card)}
+.tg{display:block;font-style:normal;font-size:11px;color:var(--mut)}
+.hd .lb{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#tp{position:absolute;top:0;left:0;height:3px;background:var(--climb);width:0}
+.tw{max-width:640px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#td{flex:1;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.pre{display:flex;gap:4px;width:100%}.pre button{flex:1;padding:7px 0}
+#tbar.fin{background:var(--ok);color:#fff}
+#tbar.fin #td{color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>🧗 Week Tracker</h1>
+<div class="sum">
+<div class="stat"><b id="sc">0</b><span>Climb days (aim 2–3)</span></div>
+<div class="stat"><b id="sl">0</b><span>Lift days (aim 3)</span></div>
+<div class="stat"><b id="sd">0%</b><span>Completed</span></div>
+</div>
+<div class="bar"><i id="pb"></i></div>
+<p class="hint">Tap a day to open it. Pick a day type to load its exercises, then tick them off and log sets or weights.</p>
+<div id="prog"></div>
+<div id="days"></div>
+<div class="foot"><button class="b" id="reset">Reset week</button></div>
+</main>
+<div id="tbar"><div id="tp"></div><div class="tw"><span id="td">1:30</span><button class="b" id="tgo">Start</button><button class="b" id="tadd">+15s</button><button class="b" id="trs">Reset</button><div class="pre"><button class="b" data-p="30">0:30</button><button class="b" data-p="60">1:00</button><button class="b" data-p="90">1:30</button><button class="b" data-p="120">2:00</button><button class="b" data-p="180">3:00</button></div></div></div>
+<script>
+var TYPES={rest:{l:"Rest",c:"rest",i:["Easy walk or mobility","Zone 2 cardio · 20–30 min (optional)"]},
+climb:{l:"Climb",c:"climb",i:["Warm-up (easy routes or boulders)","Projecting / limit attempts","Volume climbs","Stretch + antagonist work"]},
+ca:{l:"Climb: ARC (easy)",c:"climb",i:["Warm-up (easy routes or boulders)","ARC · 20–40 min continuous easy climbing, no pump","Stretch + antagonist work"]},
+cm:{l:"Climb: Max Fingers",c:"climb",i:["Warm-up (easy routes or boulders)","Max hangs · 5×10s, 20mm half-crimp, 2–3 min rest","Projecting / limit attempts","Stretch + antagonist work"]},
+ce:{l:"Climb: Power Endurance",c:"climb",i:["Warm-up (easy routes or boulders)","Repeaters · 7s on / 3s off × 6 reps, 3 sets, 2–3 min rest","4×4s · 4 problems 2–3 grades below max, 4 rounds, 3–4 min rest","Linked laps · climb + downclimb 2–4 min × 3, steady pump","Stretch + antagonist work"]},
+la:{l:"Lift A: One-Arm Pull + Press",c:"lift",i:["Weighted pull-ups · 4×4–6","@PROG","One-arm hangs · 3×10–15s/arm","One-arm dumbbell rows · 3×6–8/arm","Overhead barbell press · 3×6–8","Face pulls · 3×15","Hanging leg raises · 3×8–12"]},
+lb:{l:"Lift B: Legs + Core",c:"lift",i:["Leg blasters (lunge, squat, jump lunge, jump squat) · 3 rounds × 8–10 each","Romanian deadlifts · 3×6–8","Bulgarian split squats · 3×8/leg","Calf raises · 3×12–15","Plank or Pallof press · 3×30–45s"]},
+lc:{l:"Lift C: Push + Stability",c:"lift",i:["Bench press · 4×5–8","Chest-supported rows · 3×10","Tricep cable or barbell · 3×10–12","Bicep curls · 3×10–12","Farmer’s carries · 3×30–40m","External rotations · 3×15","Band pull-aparts · 2×15–20","Wrist extensions · 2×15–20"]}};
+var NAMES=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var KEY="climbWeek5";
+var LAD=[
+{n:"Archer pull-ups",d:"3×3–5/side · assisting arm slightly bent"},
+{n:"Archer pull-ups, straight arm",d:"3×3–5/side · assisting arm fully extended"},
+{n:"One-arm pull-up, wrist-hold assist",d:"3×3–5/arm · free hand grips the working wrist"},
+{n:"One-arm pull-up, finger assist",d:"3×3–5/arm · free hand holds the wrist with fingertips only"},
+{n:"One-arm negatives, 3s lowering",d:"3×3–5/arm · jump or assist up"},
+{n:"One-arm negatives, 5s lowering",d:"3×3–5/arm · jump or assist up"},
+{n:"One-arm negatives, 8s lowering",d:"3×3–5/arm · jump or assist up"},
+{n:"One-arm negatives, 10s + pause at 90°",d:"3×3–5/arm · jump or assist up"},
+{n:"One-arm lock-offs, 10s",d:"3 holds/arm at top, 90° and low"},
+{n:"One-arm pull-up attempts",d:"lightest assist first, then unassisted singles · 5 tries/arm"}];
+function progTxt(){var s=(S&&S.prog)?S.prog.step:0;return"Progression: "+LAD[s].n+" · "+LAD[s].d}
+function mk(t){return{types:[t],items:TYPES[t].i.map(function(n){var p=n==="@PROG";return{n:p?progTxt():n,d:false,g:"",p:p,t:t}}),note:""}}
+function fresh(){var pg=(S&&S.prog)||{step:0,clean:0,hist:[]};return{v:2,open:-1,prog:pg,days:["la","ca","lb","cm","lc","ce","rest"].map(mk)}}
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(S&&S.v!==2)S.days=null;
+if(!S||!S.days||S.days.length!==7)S=fresh();
+if(!S.prog)S.prog={step:0,clean:0,hist:[]};
+S.days.forEach(function(d){if(!d.types){d.types=[d.type];d.items.forEach(function(x){if(x.p||TYPES[d.type].i.indexOf(x.n)>-1)x.t=d.type})}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function render(){
+var h="",tot=0,dn=0,c=0,l=0;
+S.days.forEach(function(d,i){
+var cl=d.types.some(function(t){return TYPES[t].c==="climb"}),lf=d.types.some(function(t){return TYPES[t].c==="lift"});if(cl)c++;if(lf)l++;var T={c:cl?"climb":lf?"lift":"rest"};
+var n=d.items.length,k=d.items.filter(function(x){return x.d}).length;
+if(d.types.join()!=="rest"){tot+=n;dn+=k}
+var opts=Object.keys(TYPES).map(function(t){return'<button class="chip'+(d.types.indexOf(t)>-1?' on':'')+'" data-tg="'+i+','+t+'">'+TYPES[t].l+'</button>'}).join("");
+h+='<div class="day '+T.c+(S.open===i?" open":"")+'"><div class="hd" data-t="'+i+'"><span class="nm">'+NAMES[i]+'</span><span class="lb">'+d.types.map(function(t){return TYPES[t].l}).join(" + ")+'</span><span class="pg">'+k+'/'+n+'</span></div><div class="bd"><div class="chips">'+opts+'</div>';
+d.items.forEach(function(x,j){
+h+='<div class="it'+(x.d?" done":"")+'"><input type="checkbox" data-c="'+i+','+j+'"'+(x.d?" checked":"")+'><span class="t">'+esc(x.n)+(d.types.length>1&&x.t?'<em class="tg">'+esc(TYPES[x.t].l)+'</em>':'')+'</span><input type="text" placeholder="sets × reps / kg" value="'+esc(x.g)+'" data-g="'+i+','+j+'"><button class="x" data-r="'+i+','+j+'" aria-label="Remove">×</button></div>'});
+h+='<div class="add"><input type="text" placeholder="Add exercise" data-a="'+i+'"><button class="b" data-ab="'+i+'">Add</button></div><textarea rows="2" placeholder="Notes (grades sent, how it felt…)" data-n="'+i+'">'+esc(d.note)+'</textarea></div></div>'});
+document.getElementById("days").innerHTML=h;
+document.getElementById("sc").textContent=c;document.getElementById("sl").textContent=l;
+var p=tot?Math.round(dn/tot*100):0;document.getElementById("sd").textContent=p+"%";document.getElementById("pb").style.width=p+"%";
+}
+function pr(s){var a=s.split(",");return[+a[0],+a[1]]}
+var D=document.getElementById("days");
+D.addEventListener("click",function(e){var t=e.target;
+if(t.dataset.t!==undefined&&t.tagName!=="SELECT"){var i=+t.dataset.t;S.open=S.open===i?-1:i;save();render()}
+else if(t.closest&&t.closest(".hd")&&t.tagName!=="SELECT"){var i2=+t.closest(".hd").dataset.t;S.open=S.open===i2?-1:i2;save();render()}
+else if(t.dataset.tg){var q=t.dataset.tg.split(",");tog(+q[0],q[1])}
+else if(t.dataset.r){var r=pr(t.dataset.r);S.days[r[0]].items.splice(r[1],1);save();render()}
+else if(t.dataset.ab!==undefined){addEx(+t.dataset.ab)}});
+function addEx(i){var inp=D.querySelector('[data-a="'+i+'"]');var v=inp.value.trim();if(!v)return;S.days[i].items.push({n:v,d:false,g:""});save();render()}
+D.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.dataset.a!==undefined)addEx(+e.target.dataset.a)});
+D.addEventListener("change",function(e){var t=e.target;
+if(t.dataset.s!==undefined){var i=+t.dataset.s;var o=S.days[i].note;S.days[i]=mk(t.value);S.days[i].note=o;S.open=i;save();render()}
+else if(t.dataset.c){var r=pr(t.dataset.c);S.days[r[0]].items[r[1]].d=t.checked;save();render()}});
+D.addEventListener("input",function(e){var t=e.target;
+if(t.dataset.g){var r=pr(t.dataset.g);S.days[r[0]].items[r[1]].g=t.value;save()}
+else if(t.dataset.n!==undefined){S.days[+t.dataset.n].note=t.value;save()}});
+document.getElementById("reset").onclick=function(){if(confirm("Clear all progress and start a new week?")){S=fresh();save();render()}};
+var tm={tot:90,left:90,run:false,end:0,iv:null};
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function tdraw(){document.getElementById("td").textContent=fmt(tm.left);document.getElementById("tp").style.width=(tm.tot?(1-tm.left/tm.tot)*100:0)+"%";document.getElementById("tgo").textContent=tm.run?"Pause":"Start";document.getElementById("tbar").classList.toggle("fin",tm.left<=0)}
+function beep(){try{var A=window.AudioContext||window.webkitAudioContext;var c=new A();[0,0.25,0.5].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=0.2;o.start(c.currentTime+t);o.stop(c.currentTime+t+0.15)})}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function tstop(){tm.run=false;clearInterval(tm.iv);tm.iv=null}
+function tick(){tm.left=(tm.end-Date.now())/1000;if(tm.left<=0){tm.left=0;tstop();beep()}tdraw()}
+function tstart(){if(tm.left<=0)tm.left=tm.tot;tm.end=Date.now()+tm.left*1000;tm.run=true;clearInterval(tm.iv);tm.iv=setInterval(tick,200);tdraw()}
+function tset(s){tstop();tm.tot=s;tm.left=s;tstart()}
+document.getElementById("tbar").addEventListener("click",function(e){var t=e.target;
+if(t.dataset.p)tset(+t.dataset.p);
+else if(t.id==="tgo"){if(tm.run){tstop();tdraw()}else tstart()}
+else if(t.id==="tadd"){tm.tot+=15;tm.left=Math.max(0,tm.left)+15;if(tm.run)tm.end+=15000;tdraw()}
+else if(t.id==="trs"){tstop();tm.left=tm.tot;tdraw()}});
+function tog(i,k){var d=S.days[i],ix=d.types.indexOf(k);
+function drop(t){d.items=d.items.filter(function(x){return x.t!==t})}
+if(ix>-1){d.types.splice(ix,1);drop(k)}
+else if(k==="rest"){d.types.forEach(drop);d.types=[k];d.items=d.items.concat(mk(k).items)}
+else{if(d.types.indexOf("rest")>-1){d.types=[];drop("rest")}d.types.push(k);d.items=d.items.concat(mk(k).items)}
+if(!d.types.length){d.types=["rest"];d.items=d.items.concat(mk("rest").items)}
+S.open=i;save();render()}
+function today(){return new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function pdraw(){var dt0=document.querySelector('#prog details');var wo=dt0&&dt0.open;var p=S.prog,L=LAD[p.step],rdy=p.clean>=2,last=p.step>=LAD.length-1;
+var h='<b>One-arm pull-up progression</b><div class="seg">';
+LAD.forEach(function(x,i){h+='<i class="'+(i<p.step?'dn':i===p.step?'cur':'')+'"></i>'});
+h+='</div><div>Step '+(p.step+1)+' of '+LAD.length+': <b>'+esc(L.n)+'</b></div><div class="mu">'+esc(L.d)+'</div>';
+h+='<div class="mu">Clean sessions in a row: '+(p.clean>=2?'●●':p.clean===1?'●○':'○○')+' (need 2)</div>';
+if(rdy&&!last)h+='<div class="rdy">Ready to move up to: <b>'+esc(LAD[p.step+1].n)+'</b></div>';
+if(rdy&&last)h+='<div class="rdy">Top step reached. Try controlled, unassisted singles.</div>';
+h+='<div class="pb2"><button class="b" data-pa="clean">✓ Clean session</button><button class="b" data-pa="miss">✗ Not yet</button>'+(rdy&&!last?'<button class="b go" data-pa="adv">Advance</button>':'')+(p.step>0?'<button class="b" data-pa="back">Step back</button>':'')+'</div>';
+h+='<div class="mu">Clean = every set at the top of the rep range, controlled and pain-free.</div>';
+if(p.hist&&p.hist.length)h+='<div class="mu">Recent: '+p.hist.slice(-5).reverse().map(esc).join(' · ')+'</div>';
+h+='<details'+(wo?' open':'')+'><summary>All steps (tap one to set your starting step)</summary>'+LAD.map(function(x,i){return'<div class="ls'+(i===p.step?' cur':'')+'" data-ps="'+i+'">'+(i+1)+'. '+esc(x.n)+'</div>'}).join('')+'</details>';
+document.getElementById('prog').innerHTML=h}
+function pset(i){var p=S.prog;p.step=i;p.clean=0;p.hist=p.hist||[];p.hist.push(today()+' → S'+(i+1));if(p.hist.length>30)p.hist.shift();S.days.forEach(function(d){d.items.forEach(function(x){if(x.p){x.n=progTxt();x.d=false}})});save();render();pdraw()}
+document.getElementById('prog').addEventListener('click',function(e){var t=e.target,p=S.prog,a=t.dataset.pa;p.hist=p.hist||[];
+if(t.dataset.ps!==undefined){pset(+t.dataset.ps);return}
+if(a==='clean'){p.clean=Math.min(2,p.clean+1);p.hist.push(today()+' ✓ S'+(p.step+1))}
+else if(a==='miss'){p.clean=0;p.hist.push(today()+' ✗ S'+(p.step+1))}
+else if(a==='adv'&&p.clean>=2&&p.step<LAD.length-1){pset(p.step+1);return}
+else if(a==='back'&&p.step>0){pset(p.step-1);return}
+else return;
+if(p.hist.length>30)p.hist.shift();save();pdraw()});
+tdraw();
+render();pdraw();
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+</script>
+</body>
+</html>
