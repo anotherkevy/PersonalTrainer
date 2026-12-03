@@ -33,7 +33,9 @@ button{font:inherit;color:var(--tx);cursor:pointer}
 .day.climb{border-left-color:var(--climb)}.day.lift{border-left-color:var(--lift)}
 .day .nm{font-weight:600;width:40px}.day .lb{flex:1;min-width:0;font-size:14px}
 .day .pg{font-size:13px;color:var(--mut)}
-.day.today{box-shadow:0 0 0 2px var(--lift)}
+.day{-webkit-user-select:none;user-select:none}
+.day.open{box-shadow:0 0 0 2px var(--lift)}
+.day .chev{display:inline-flex;color:var(--mut);margin-left:2px}
 .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bd);color:var(--mut);margin-left:6px}
 .tag.w{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
@@ -56,7 +58,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,
 .pl{background:var(--pri);color:var(--onpri)}.ck{background:var(--ok);color:#fff}
 .rb{flex:1;min-width:0}.rn{font-weight:600}.rs{font-size:13px;color:var(--mut)}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pn{font-weight:600;font-size:16px}
+.pn{flex:1;min-width:0;text-align:center;font-weight:600;font-size:16px}
 .dots{display:flex;gap:5px;justify-content:center;margin:12px 0 6px;flex-wrap:wrap}
 .dots i{height:8px;width:8px;border-radius:4px;background:var(--bd)}.dots i.d{background:var(--ok)}.dots i.c{width:22px;background:var(--lift)}
 .pl2{text-align:center;font-size:14px;color:var(--mut)}
@@ -73,6 +75,18 @@ pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,
 .btns{display:flex;gap:8px;margin-top:12px}.btns>*{flex:1}
 .last{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
 .sr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.wc{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 8px 24px}
+.wc .b{flex:1;min-width:0}.wc .nm{font-weight:600}.wc .ln{font-size:12px;color:var(--mut)}
+.wc .lk{padding:8px 0 2px}
+.pbar{height:4px;background:var(--bd);border-radius:2px;margin-top:5px}.pbar i{display:block;height:4px;background:var(--warn);border-radius:2px}
+.start{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 16px;border-radius:999px;background:var(--pri);color:var(--onpri);border:0;font-size:14px;flex:none}
+.wc .ck{width:38px;height:38px;flex:none}
+.back{width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.stopb{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-size:15px;font-weight:500;flex:none}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px}
+#ptr{overflow:hidden;height:0;text-align:center;color:var(--lift);font-size:13px;display:flex;align-items:center;justify-content:center}
+body{overscroll-behavior-y:contain}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--pri);color:var(--onpri);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90%}
 #toast.on{opacity:1}
 </style>
@@ -95,7 +109,7 @@ var LAD=[
 {n:"One-arm negatives, 10s + pause at 90°",d:"3×3–5/arm · jump or assist up"},
 {n:"One-arm lock-offs, 10s",d:"3 holds/arm at top, 90° and low"},
 {n:"One-arm pull-up attempts",d:"lightest assist first, then unassisted singles · 5 tries/arm"}];
-var ICON={play:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',check:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+var ICON={play:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',back:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',down:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',up:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',check:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var S=jget(KEY,null);
@@ -103,6 +117,7 @@ if(!S||S.v!==3){var old=jget("climbWeek5",null);S={v:3,prog:(old&&old.prog)||{st
 if(!S.prog)S.prog={step:0,clean:0,hist:[]};
 var PLAN=jget(PK,[]),LAST=jget(LKK,{}),OUT=jget(OK,[]),WL=[],AL=null,P=null,AC=null,WAKE=null,V={n:"week",dow:0},BST="",PLANERR=false,bt=null,flushing=false;
 var APP=document.getElementById("app");
+var OPEN=(new Date().getDay()+6)%7;
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function fmtT(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+":"+("0"+m).slice(-2)+":"+("0"+x).slice(-2):m+":"+("0"+x).slice(-2)}
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -129,6 +144,12 @@ function wFor(r,i){if(r.weight==null)return null;if(usingLast(r)){var L=LAST[r.i
 function summ(r){var a=isTimed(r)?fmtT(r.target_secs):repTxt(r);var s=r.sets+" × "+a;var w=wFor(r,0);if(w!=null)s+=" · "+(r.weight_is_estimate&&!usingLast(r)&&w!==0?"~":"")+fw(w,r.weight_kind,r.unit);if(r.rest_secs>0&&r.sets>1)s+=" · rest "+fmtT(r.rest_secs);return s}
 function allLogs(){var wk=ymd(monOf(new Date()));return WL.concat(OUT.filter(function(o){return o.week_start===wk}))}
 function stOf(id){var b=null;allLogs().forEach(function(l){if(l.plan_exercise_id==id){if(l.status==="completed")b="completed";else if(!b)b="partial"}});return b}
+function logOf(id){var b=null;allLogs().forEach(function(l){if(l.plan_exercise_id==id){if(!b||(l.status==="completed"&&b.status!=="completed")||(l.status===b.status&&(l.completed_sets||0)>(b.completed_sets||0)))b=l}});return b}
+function wcard(r){var l=logOf(r.id),st=l?l.status:null,done=st==="completed",sub;
+if(done)sub='<div class="ln" style="color:var(--ok)">Done \u00b7 '+(l.completed_sets||r.sets)+' of '+r.sets+' sets</div>';
+else if(st==="partial"){var pc=Math.min(100,Math.round((l.completed_sets||0)/r.sets*100));sub='<div class="ln" style="color:var(--warn)">'+(l.completed_sets||0)+' of '+r.sets+' sets \u00b7 partial</div><div class="pbar"><i style="width:'+pc+'%"></i></div>'}
+else sub='<div class="ln">Not started</div>';
+return'<div class="wc"><div class="b"><div class="nm"'+(done?' style="color:var(--mut)"':"")+'>'+esc(exName(r))+'</div>'+(done?"":'<div class="ln">'+esc(summ(r))+'</div>')+sub+(done?'<button class="lk" data-play="'+r.id+'">Do again</button>':'<button class="lk" data-quick="'+r.id+'">Log as planned</button>')+'</div>'+(done?'<span class="ck">'+ICON.check+'</span>':'<button class="start" data-play="'+r.id+'" aria-label="Start '+esc(exName(r))+'">'+ICON.play+'Start</button>')+'</div>'}
 function doneCount(rows){return rows.filter(function(r){return stOf(r.id)==="completed"}).length}
 
 function progHtml(){var p=S.prog,L=LAD[p.step],rdy=p.clean>=2,last=p.step>=LAD.length-1;
@@ -145,22 +166,16 @@ function tdy(){return new Date().toLocaleDateString(undefined,{month:"short",day
 function pset(i){var p=S.prog;p.step=i;p.clean=0;p.hist=p.hist||[];p.hist.push(tdy()+" → S"+(i+1));if(p.hist.length>30)p.hist.shift();save();render()}
 
 function renderWeek(){var wk=monOf(new Date()),td=(new Date().getDay()+6)%7,tot=PLAN.length,dn=doneCount(PLAN),p=tot?Math.round(dn/tot*100):0;
-var h='<h1>Climb + Lift</h1><div class="sub">Week of '+fdate(ymd(wk))+'</div>';
+var h='<div id="ptr"></div><h1>Climb + Lift</h1><div class="sub">Week of '+fdate(ymd(wk))+'</div>';
 h+='<div class="sum"><div class="stat"><b>'+dn+'/'+tot+'</b><span>Workouts done</span></div><div class="stat"><b>'+p+'%</b><span>This week</span></div></div><div class="bar"><i style="width:'+p+'%"></i></div>';
 h+=progHtml();
 if(!PLAN.length)h+='<div class="card mut">'+(PLANERR?"Couldn't load your plan. Check your connection and reopen the app.":"Loading your plan…")+'</div>';
-for(var d=0;d<7;d++){var rows=dayRows(d);if(!rows.length)continue;var cat=rows.some(function(r){return r.category==="lift"})?"lift":rows.some(function(r){return r.category==="climb"})?"climb":"rest";
-h+='<div class="day '+cat+(d===td?" today":"")+'" data-day="'+d+'"><span class="nm">'+NAMES[d]+'</span><span class="lb">'+esc(rows[0].day_label)+(d===td?'<span class="tag">Today</span>':"")+'</span><span class="pg">'+doneCount(rows)+'/'+rows.length+' ›</span></div>'}
+for(var d=0;d<7;d++){var rows=dayRows(d);if(!rows.length)continue;var cat=rows.some(function(r){return r.category==="lift"})?"lift":rows.some(function(r){return r.category==="climb"})?"climb":"rest",op=OPEN===d;
+h+='<div class="day '+cat+(op?" open":"")+'" data-day="'+d+'" role="button" aria-expanded="'+op+'"><span class="nm">'+NAMES[d]+'</span><span class="lb">'+esc(rows[0].day_label)+(d===td?'<span class="tag">Today</span>':"")+'</span><span class="pg">'+doneCount(rows)+'/'+rows.length+'</span><span class="chev">'+(op?ICON.up:ICON.down)+'</span></div>';
+if(op)rows.forEach(function(r){h+=wcard(r)})}
 h+='<div class="card" id="ar"><b>Weekly archive</b><div class="st">Save a week&rsquo;s plan and what you logged, then read or restore it later.</div><div class="row"><label for="awk" class="mut">Week starting</label><input type="date" id="awk" value="'+ymd(wk)+'"><button class="b" id="afin">Archive this week</button></div><div id="alist" class="st">'+(AL===null?"Loading archive…":alHtml())+'</div><div id="aview" style="display:none"></div></div>';
 h+='<div class="card"><b>Cloud backup</b><div class="st" id="bst">'+esc(BST||"Your logs save to the cloud as you finish workouts.")+'</div><div class="row"><input id="bcode" readonly aria-label="Your sync code" value="'+esc(getCode())+'"><button class="b" id="bcopy">Copy</button></div><div class="st">Save this code somewhere safe. It restores your logs and progression on any device.</div><div class="row"><button class="b" id="bnow">Back up now</button></div><div class="row"><input id="brin" placeholder="Paste a sync code to restore"><button class="b" id="brest">Restore</button></div></div>';
 APP.innerHTML=h}
-function renderDay(){var d=V.dow,rows=dayRows(d);if(!rows.length){V={n:"week",dow:0};return renderWeek()}
-var h='<button class="lk back" data-back="1">‹ Week</button><div class="dh">'+NAMES[d]+' · '+esc(rows[0].day_label)+'</div><div class="sub">'+doneCount(rows)+' of '+rows.length+' done</div><div class="bar"><i style="width:'+Math.round(doneCount(rows)/rows.length*100)+'%"></i></div>';
-rows.forEach(function(r){var st=stOf(r.id),done=st==="completed";
-h+='<div class="rw"><div class="lc">'+(done?'<div class="ck">'+ICON.check+'</div>':'<button class="pl" data-play="'+r.id+'" aria-label="Start '+esc(exName(r))+'">'+ICON.play+'</button>')+'</div><div class="rb"><div class="rn">'+esc(exName(r))+(st==="partial"?'<span class="tag w">partial</span>':"")+'</div><div class="rs">'+esc(summ(r))+'</div><div class="row">'+(done?'<button class="lk" data-play="'+r.id+'">Do again</button>':'<button class="lk" data-quick="'+r.id+'">Log as planned</button>')+'</div></div></div>'});
-h+='<div class="sub" style="margin-top:12px">Tap play to run the sets and rests. Weights start from what you last logged. A leading ~ means an estimate.</div>';
-APP.innerHTML=h}
-
 function initAudio(){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A()}if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){try{if(AC){[0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
 function wake(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request("screen").then(function(w){WAKE=w}).catch(function(){})}else if(!on&&WAKE){WAKE.release();WAKE=null}}catch(e){}}
@@ -172,12 +187,14 @@ function dotsHtml(){var n=P.n,rest=P.phase==="rest",dnn=rest?P.i+1:P.i,cur=rest?
 function stp(label,planned,val,a){return'<div class="sb"><div><div class="sl">'+label+'</div><div class="sp">'+planned+'</div></div><div class="sc"><button class="rbn" data-a="'+a+'-" aria-label="Decrease '+esc(label)+'">−</button><span class="sv">'+esc(val)+'</span><button class="rbn" data-a="'+a+'+" aria-label="Increase '+esc(label)+'">+</button></div></div>'}
 function stepsFor(r,vals,pre){var h="";if(isTimed(r))h+=stp("Time (seconds)","planned "+r.target_secs+"s",vals.secs+"s",pre+"t");else h+=stp("Reps","planned "+repTxt(r),vals.reps,pre+"r");
 if(r.weight!=null)h+=stp(r.weight_kind==="added"?"Added weight":"Weight","planned "+fw(r.weight,r.weight_kind,r.unit),fw(vals.wt,r.weight_kind,r.unit),pre+"w");return h}
+function phdr(title,stop){return'<div class="ph"><button class="back" data-a="back" aria-label="Back">'+ICON.back+'</button><div class="pn">'+esc(title)+'</div>'+(stop?'<button class="stopb" data-a="stop">Stop</button>':'<span style="width:48px;flex:none"></span>')+'</div>'}
+function askHtml(){return'<div class="ovl"><div class="sheet"><div class="pn" style="text-align:left">Leave this workout?</div><div class="sub" style="margin:4px 0 12px">You finished '+P.log.length+' of '+P.n+' sets.</div><div class="btns" style="flex-direction:column"><button class="bt pri" data-a="savep">Save as partial</button><button class="bt" data-a="discard">Discard</button><button class="bt" data-a="keep">Keep going</button></div></div></div>'}
 function drawPlay(){var r=P.ex,h="";
 if(P.phase==="done"){var ok=P.status==="completed",dur=Math.max(1,Math.round((new Date(P.finishedAt)-new Date(P.startedAt))/1000));
-h='<div style="text-align:center;padding-top:8px"><div class="ck" style="width:56px;height:56px;margin:0 auto">'+ICON.check+'</div><div class="dh" style="margin-top:10px">'+(ok?"Workout complete":"Workout stopped")+'</div><div class="sub">'+esc(exName(r))+' · '+P.log.length+' of '+P.n+' sets · '+fmtT(dur)+'</div></div><div style="margin-top:8px">';
+h=phdr(exName(r),false)+'<div style="text-align:center;padding-top:16px"><div class="ck" style="width:56px;height:56px;margin:0 auto">'+ICON.check+'</div><div class="dh" style="margin-top:10px">'+(ok?"Workout complete":"Workout stopped")+'</div><div class="sub">'+P.log.length+' of '+P.n+' sets · '+fmtT(dur)+'</div></div><div style="margin-top:8px">';
 P.log.forEach(function(e){var a=e.actual_reps!=null?e.actual_reps+" reps":e.actual_secs+"s";var w=e.actual_weight!=null?" · "+fw(e.actual_weight,r.weight_kind,r.unit):"";h+='<div class="sr"><span class="mut">Set '+e.set_no+'</span><span>'+a+w+(e.adjusted?' <span style="color:var(--warn)">*</span>':"")+'</span></div>'});
-h+='</div><div class="sub" style="margin-top:6px">'+(P.log.some(function(e){return e.adjusted})?"* differs from plan. ":"")+'Saved to your log.</div><button class="bt pri" style="width:100%;margin-top:12px" data-a="back">Back to '+NAMES[r.dow]+' · '+esc(r.day_label)+'</button>';APP.innerHTML=h;return}
-h+='<div class="ph"><div class="pn">'+esc(exName(r))+'</div><button class="lk" data-a="stop">Stop</button></div>'+dotsHtml();
+h+='</div><div class="sub" style="margin-top:6px">'+(P.log.some(function(e){return e.adjusted})?"* differs from plan. ":"")+'Saved to your log. Tap the arrow to go back to '+NAMES[r.dow]+'.</div>';APP.innerHTML=h;return}
+h+=phdr(exName(r),true)+dotsHtml();
 if(P.phase==="set"){h+='<div class="pl2">Set '+(P.i+1)+' of '+P.n+'</div>'+ringHtml("var(--climb)","estimated set time");
 var nt=exNotes(r);if(nt)h+='<div class="hint">'+esc(nt)+'</div>';
 h+=stepsFor(r,{reps:P.reps,wt:P.wt,secs:P.secs},"");
@@ -185,11 +202,12 @@ h+='<div class="btns"><button class="bt" data-a="pause">'+(P.paused?"Resume":"Pa
 else{var le=P.log[P.log.length-1];h+='<div class="pl2">Rest · next is set '+(P.i+2)+' of '+P.n+'</div>'+ringHtml("var(--lift)","of "+fmtT(P.total)+" rest");
 h+='<div class="last"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mut">Last set ('+le.set_no+')</span>'+(le.adjusted?'<span class="tag w">adjusted</span>':"")+'</div></div>'+stepsFor(r,{reps:le.actual_reps,wt:le.actual_weight,secs:le.actual_secs},"l");
 h+='<div class="btns"><button class="bt" data-a="m15">−15s</button><button class="bt" data-a="pause">'+(P.paused?"Resume":"Pause")+'</button><button class="bt" data-a="p15">+15s</button></div><button class="bt pri" style="width:100%;margin-top:8px" data-a="skip">Skip rest</button>'}
+if(P.ask)h+=askHtml();
 APP.innerHTML=h;tickUI()}
 
 function isAdj(r,e){if(isTimed(r)){if(e.actual_secs!==e.planned_secs)return true}else{var lo=r.reps,hi=r.reps_max||r.reps;if(e.actual_reps<lo||e.actual_reps>hi)return true}if(r.weight!=null&&Number(e.actual_weight)!==Number(r.weight))return true;return false}
 function midReps(r){return r.reps==null?null:Math.round((r.reps+(r.reps_max||r.reps))/2)}
-function startPlay(id){var r=PLAN.find(function(x){return x.id==id});if(!r)return;initAudio();P={ex:r,n:r.sets,i:0,phase:"set",total:0,left:0,paused:false,end:0,log:[],startedAt:new Date().toISOString(),reps:midReps(r),wt:wFor(r,0),secs:r.target_secs,status:null};V={n:"play",dow:r.dow};wake(true);startSet();window.scrollTo(0,0)}
+function startPlay(id){var r=PLAN.find(function(x){return x.id==id});if(!r)return;initAudio();P={ex:r,n:r.sets,i:0,phase:"set",total:0,left:0,paused:false,end:0,log:[],startedAt:new Date().toISOString(),reps:midReps(r),wt:wFor(r,0),secs:r.target_secs,status:null};V={n:"play",dow:r.dow};OPEN=r.dow;wake(true);startSet();window.scrollTo(0,0)}
 function startSet(){var r=P.ex;P.phase="set";P.total=Math.max(5,r.set_secs||40);P.left=P.total;P.paused=false;P.end=Date.now()+P.left*1000;drawPlay()}
 function finishSet(auto){var r=P.ex,timed=isTimed(r),i=P.i;if(auto)beep();
 var e={set_no:i+1,planned_reps:timed?null:r.reps,planned_weight:r.weight==null?null:Number(r.weight),planned_secs:timed?r.target_secs:r.set_secs,actual_reps:timed?null:P.reps,actual_weight:r.weight==null?null:P.wt,actual_secs:timed?P.secs:Math.max(1,Math.round(P.total-P.left)),unit:r.unit,rest_planned_secs:i<P.n-1?r.rest_secs:null,rest_actual_secs:null,adjusted:false,completed_at:new Date().toISOString()};
@@ -210,7 +228,12 @@ else if(b==="t"){var s0=t?t.actual_secs:P.secs,st=s0>=600?60:s0>=120?15:5,s=Math
 else if(b==="w"){var w0=t?t.actual_weight:P.wt,ws=r.unit==="kg"?2.5:(Math.abs(w0)<=20?2.5:5),w=w0+sg*ws;if(r.weight_kind!=="added")w=Math.max(0,w);if(t)t.actual_weight=w;else P.wt=w}
 if(t)t.adjusted=isAdj(r,t);drawPlay()}
 function pauseToggle(){if(P.paused){P.paused=false;P.end=Date.now()+P.left*1000}else{P.left=Math.max(0,(P.end-Date.now())/1000);P.paused=true}drawPlay()}
-function stopPlay(){if(!confirm("Stop this workout?"))return;if(P.log.length)finishWorkout("partial");else{var d=P.ex.dow;P=null;wake(false);V={n:"day",dow:d};render()}}
+function leavePlay(){var dw=P.ex.dow;P=null;wake(false);V={n:"week",dow:0};OPEN=dw;render();window.scrollTo(0,0)}
+function stopPlay(){if(!confirm("Stop this workout? Sets you finished are saved as a partial log."))return;if(P.log.length)finishWorkout("partial");else leavePlay()}
+function backPlay(){if(P.phase==="done"||!P.log.length){leavePlay();return}
+P.ask=true;P.wasPaused=P.paused;if(!P.paused){P.left=Math.max(0,(P.end-Date.now())/1000);P.paused=true}drawPlay()}
+function savePartialLeave(){var r=P.ex;P.ask=false;queue(buildPayload(r,"partial",P.log,P.startedAt,new Date().toISOString()),r);toast("Saved as partial");leavePlay()}
+function keepGoing(){P.ask=false;if(!P.wasPaused){P.paused=false;P.end=Date.now()+P.left*1000}drawPlay()}
 setInterval(function(){if(!P||P.phase==="done"||P.paused)return;P.left=(P.end-Date.now())/1000;if(P.left<=0){P.left=0;if(P.phase==="set")finishSet(true);else finishRest(true);return}tickUI()},250);
 
 function flush(){if(flushing||!OUT.length)return Promise.resolve();flushing=true;var code=getCode();
@@ -218,7 +241,7 @@ function next(){if(!OUT.length){flushing=false;return refreshLogs()}return rpc("
 return next()}
 function refreshLogs(){var wk=ymd(monOf(new Date())),code=getCode();return Promise.all([rpc("get_week_logs",{p_code:code,p_week:wk}),rpc("get_last_sets",{p_code:code})]).then(function(r){WL=r[0]||[];if(!OUT.length){var m={};(r[1]||[]).forEach(function(x){m[x.plan_exercise_id]={f:x.finished_at,sets:x.sets}});LAST=m;jset(LKK,m)}if(V.n!=="play")render()}).catch(function(){})}
 function loadAll(){return rpc("get_plan",{p_plan_key:"default"}).then(function(p){PLAN=p;jset(PK,p);PLANERR=false}).catch(function(){PLANERR=true}).then(function(){if(V.n!=="play")render();return OUT.length?flush():refreshLogs()}).then(function(){alist()})}
-function render(){if(V.n==="week")renderWeek();else if(V.n==="day")renderDay();else drawPlay()}
+function render(){if(V.n==="week")renderWeek();else drawPlay()}
 
 function alHtml(){if(!AL||!AL.length)return"No archived weeks yet.";return AL.map(function(a){var p=a.total?Math.round(a.completed/a.total*100):0;return'<div class="it2" data-av="'+a.id+'"><span class="wk">Week of '+esc(fdate(a.week_start))+'</span><span class="m">'+a.completed+'/'+a.total+' · '+p+'%</span></div>'}).join("")}
 function alist(){return rpc("list_archives",{p_code:getCode()}).then(function(r){AL=r;var el=document.getElementById("alist");if(el)el.innerHTML=alHtml()}).catch(function(){var el=document.getElementById("alist");if(el&&AL===null)el.textContent="Couldn't load the archive (offline?)."})}
@@ -245,13 +268,13 @@ function archiveWeek(ws){bset("Archiving…");return rpc("get_week_logs",{p_code
 return rpc("archive_week",{p_code:getCode(),p_week_start:ws,p_data:{v:3,week_start:ws,logs:logs},p_transcript:tx,p_completed:done,p_total:PLAN.length})}).then(function(){bset("Archived week of "+fdate(ws));toast("Week archived");return alist()}).catch(function(){bset("Archive failed. Check your connection and try again.")})}
 
 APP.addEventListener("click",function(e){var t=e.target.closest("button,[data-day],[data-av],[data-ps]");if(!t)return;var d=t.dataset,id=t.id;
-if(d.day!==undefined){V={n:"day",dow:+d.day};render();window.scrollTo(0,0);return}
+if(d.day!==undefined){OPEN=OPEN===+d.day?-1:+d.day;render();return}
 if(d.back){V={n:"week",dow:0};render();window.scrollTo(0,0);return}
 if(d.play){startPlay(+d.play);return}
 if(d.quick){quickLog(+d.quick);return}
 if(d.pa){var p=S.prog;p.hist=p.hist||[];if(d.pa==="clean"){p.clean=Math.min(2,p.clean+1);p.hist.push(tdy()+" ✓ S"+(p.step+1))}else if(d.pa==="miss"){p.clean=0;p.hist.push(tdy()+" ✗ S"+(p.step+1))}else if(d.pa==="adv"&&p.clean>=2&&p.step<LAD.length-1){pset(p.step+1);return}else if(d.pa==="back"&&p.step>0){pset(p.step-1);return}else return;if(p.hist.length>30)p.hist.shift();save();render();return}
 if(d.ps!==undefined){pset(+d.ps);return}
-if(d.a&&P){var a=d.a;if(a==="stop")stopPlay();else if(a==="pause")pauseToggle();else if(a==="done")finishSet(false);else if(a==="skip")finishRest(false);else if(a==="m15"){P.left=Math.max(1,P.left-15);P.end=Date.now()+P.left*1000;tickUI()}else if(a==="p15"){P.left+=15;P.total+=15;P.end=Date.now()+P.left*1000;tickUI()}else if(a==="back"){var dw=P.ex.dow;P=null;V={n:"day",dow:dw};render();window.scrollTo(0,0)}else if(/[+-]$/.test(a)){bump(a.slice(0,-1),a.slice(-1)==="+"?1:-1)}return}
+if(d.a&&P){var a=d.a;if(a==="stop")stopPlay();else if(a==="pause")pauseToggle();else if(a==="done")finishSet(false);else if(a==="skip")finishRest(false);else if(a==="m15"){P.left=Math.max(1,P.left-15);P.end=Date.now()+P.left*1000;tickUI()}else if(a==="p15"){P.left+=15;P.total+=15;P.end=Date.now()+P.left*1000;tickUI()}else if(a==="back")backPlay();else if(a==="savep")savePartialLeave();else if(a==="discard")leavePlay();else if(a==="keep")keepGoing();else if(/[+-]$/.test(a)){bump(a.slice(0,-1),a.slice(-1)==="+"?1:-1)}return}
 if(d.av){aopen(+d.av);return}
 if(id==="afin"){var ws=document.getElementById("awk").value;if(!ws){bset("Pick the week's start date");return}archiveWeek(ws);return}
 if(id==="aclose"){aclose();return}
@@ -266,6 +289,15 @@ rpc("load_backup",{p_code:c}).then(function(r){if(!r||!r.length){bset("No backup
 if(!confirm("Replace this device's progression with the backup from "+new Date(r[0].updated_at).toLocaleString()+"? Your logged workouts load from this code too."))return;
 var dd=r[0].data||{};S={v:3,prog:dd.prog||{step:0,clean:0,hist:[]}};try{localStorage.setItem(CK,c)}catch(x){}jset(KEY,S);AL=null;refreshLogs().then(function(){alist()});bset("Restored from backup");render()}).catch(function(){bset("Restore failed. Check the code and your connection.")});return}});
 
+(function(){var y0=null,pull=0,busy=false,TH=44;
+function setH(h,t){var e=document.getElementById("ptr");if(!e)return;e.style.height=h+"px";if(t!=null)e.textContent=t}
+document.addEventListener("touchstart",function(e){if(V.n!=="week"||busy||P||(window.scrollY||0)>0){y0=null;return}y0=e.touches[0].clientY;pull=0},{passive:true});
+document.addEventListener("touchmove",function(e){if(y0==null)return;var dy=e.touches[0].clientY-y0;if(dy<=0||(window.scrollY||0)>0){if(pull){setH(0,"");pull=0}return}
+pull=Math.min(84,dy*0.5);if(e.cancelable)e.preventDefault();setH(pull,pull>=TH?"Release to refresh":"Pull to refresh")},{passive:false});
+document.addEventListener("touchend",function(){if(y0==null)return;y0=null;if(pull>=TH){busy=true;setH(44,"Refreshing\u2026");doRefresh().then(function(){busy=false})}else if(pull){setH(0,"")}pull=0});
+window.doRefresh=doRefresh;
+function doRefresh(){return loadAll().then(function(){toast(PLANERR?"Couldn't refresh. Check your connection.":"Updated")})}
+})();
 render();
 loadAll();
 if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
