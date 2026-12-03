@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--tx:#f0eee8;--mut:#a09f96;--bd:#35342f;--climb:#f08a54;--lift:#6fb3d4;--rest:#9a9a90;--ok:#6cc47f;--warn:#e0a458;--pri:#f0eee8;--onpri:#161614;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;-webkit-text-size-adjust:100%}
-main{max-width:560px;margin:0 auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+main{position:relative;max-width:560px;margin:0 auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 h1{font-size:22px;margin:4px 0 2px}
 .sub{color:var(--mut);font-size:13px;margin-bottom:12px}
 button{font:inherit;color:var(--tx);cursor:pointer}
@@ -96,6 +96,11 @@ body{overscroll-behavior-y:contain}
 .tray{background:var(--bg);background:color-mix(in srgb,var(--lift) 7%,var(--bg));border-top:1px solid var(--bd);padding:8px;display:flex;flex-direction:column;gap:8px}
 .tray .wc,.wc{margin:0}
 .acts{display:flex;gap:16px}
+.avb{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;background:var(--lift);color:#fff;border:0;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:15px;padding:0;min-height:0;z-index:5}
+.avb.g{background:var(--bd);color:var(--mut)}.avb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.avb.big{position:static;width:72px;height:72px;font-size:26px}.avb.big svg{width:36px;height:36px}
+main>h1{padding-right:56px}
+.bt.dng{color:#c0392b}.msg{font-size:13px;margin-top:8px}.msg.er{color:#c0392b}
 .wc .b{border:0;background:none;padding:0;min-height:0;text-align:left;border-radius:0;font-size:inherit}
 #tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:15}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 0;min-height:48px;border-radius:10px}
@@ -158,7 +163,7 @@ var PLAN=jget(PK,[]),LAST=jget(LKK,{}),OUT=jget(OK,[]),WL=[],AL=null,P=null,AC=n
 var APP=document.getElementById("app");
 var OPEN=(new Date().getDay()+6)%7;
 var TK="climbTypes",CTK="climbCat",GK="climbGoals",SK="climbSendOut";
-var TAB="home",XK=null,TYPES=jget(TK,{}),CAT=jget(CTK,null),GOALS=jget(GK,null),HIST={},SOUT=jget(SK,[]),WQ="",WC="all",ED=null,SEND=null,HMORE=false,CATERR=false,CM={},WKINFO=null;
+var TAB="home",XK=null,TYPES=jget(TK,{}),CAT=jget(CTK,null),GOALS=jget(GK,null),HIST={},SOUT=jget(SK,[]),WQ="",WC="all",ED=null,SEND=null,HMORE=false,CATERR=false,CM={},WKINFO=null,ST=false,LG=null,ACCT=jget("climbAcct",null),NAME=jget("climbName",""),NPEND=jget("climbNamePend",false),LPT=null;
 function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function kOf(r){return r.exercise_key||slug(r.name)}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -215,7 +220,6 @@ if(!PLAN.length)h+='<div class="card mut">'+(PLANERR?"Couldn't load your plan. C
 for(var d=0;d<7;d++){var rows=dayRows(d);if(!rows.length)continue;var cat=rows.some(function(r){return r.category==="lift"})?"lift":rows.some(function(r){return r.category==="climb"})?"climb":"rest",op=OPEN===d;
 h+='<div class="dx '+cat+(op?" open":"")+'"><div class="hd" data-day="'+d+'" role="button" aria-expanded="'+op+'"><span class="nm">'+NAMES[d]+'</span><span class="lb">'+esc(rows[0].day_label)+(d===td?'<span class="tag">Today</span>':"")+'</span><span class="pg">'+doneCount(rows)+'/'+rows.length+'</span><span class="chev">'+(op?ICON.up:ICON.down)+'</span></div>'+(op?'<div class="tray">'+rows.map(wcard).join("")+'</div>':"")+'</div>'}
 h+='<div class="card" id="ar"><b>Weekly archive</b><div class="st">Save a week&rsquo;s plan and what you logged, then read or restore it later.</div><div class="row"><label for="awk" class="mut">Week starting</label><input type="date" id="awk" value="'+ymd(wk)+'"><button class="b" id="afin">Archive this week</button></div><div id="alist" class="st">'+(AL===null?"Loading archive…":alHtml())+'</div><div id="aview" style="display:none"></div></div>';
-h+='<div class="card"><b>Cloud backup</b><div class="st" id="bst">'+esc(BST||"Your logs save to the cloud as you finish workouts.")+'</div><div class="row"><input id="bcode" readonly aria-label="Your sync code" value="'+esc(getCode())+'"><button class="b" id="bcopy">Copy</button></div><div class="st">Save this code somewhere safe. It restores your logs and progression on any device.</div><div class="row"><button class="b" id="bnow">Back up now</button></div><div class="row"><input id="brin" placeholder="Paste a sync code to restore"><button class="b" id="brest">Restore</button></div></div>';
 APP.innerHTML=h}
 function initAudio(){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A()}if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){try{if(AC){[0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
@@ -283,9 +287,9 @@ return next()}
 function refreshLogs(){var wk=ymd(monOf(new Date())),code=getCode();return Promise.all([rpc("get_week_logs",{p_code:code,p_week:wk}),rpc("get_last_sets",{p_code:code})]).then(function(r){WL=r[0]||[];if(!OUT.length){var m={};(r[1]||[]).forEach(function(x){m[x.exercise_key||x.plan_exercise_id]={f:x.finished_at,sets:x.sets}});LAST=m;jset(LKK,m)}if(!P)render();loadCat();loadGoals()}).catch(function(){})}
 function loadAll(){var wk=ymd(monOf(new Date()));
 return Promise.all([rpc("get_week_plan",{p_week:wk}).then(function(w){PLAN=(w&&w.items)||[];WKINFO=w;jset(PK,PLAN);PLANERR=false}).catch(function(){PLANERR=true}),
-rpc("get_exercise_types",{}).then(function(t){var m={};(t||[]).forEach(function(x){m[x.key]=x});TYPES=m;jset(TK,m)}).catch(function(){})]).then(function(){if(!P)render();return OUT.length?flush():refreshLogs()}).then(function(){alist();flushSends()})}
-function render(){if(P){setTabs(false);drawPlay();return}setTabs(true);if(XK)drawEx();else if(TAB==="workouts")drawWorkouts();else if(TAB==="goals")drawGoals();else renderWeek();if(ED||SEND)APP.insertAdjacentHTML("beforeend",ED?edHtml():sendHtml())}
-function setTabs(on){var n=document.getElementById("tabs");n.style.display=on?"flex":"none";document.body.classList.toggle("tabs",on);[].forEach.call(n.children,function(b){b.classList.toggle("on",b.dataset.tab===TAB)})}
+rpc("get_exercise_types",{}).then(function(t){var m={};(t||[]).forEach(function(x){m[x.key]=x});TYPES=m;jset(TK,m)}).catch(function(){})]).then(function(){if(!P)render();return OUT.length?flush():refreshLogs()}).then(function(){alist();flushSends();loadAccount()})}
+function render(){if(P){setTabs(false);drawPlay();return}setTabs(true);if(ST)drawSettings();else if(XK)drawEx();else if(TAB==="workouts")drawWorkouts();else if(TAB==="goals")drawGoals();else renderWeek();if(!ST&&!XK)APP.insertAdjacentHTML("afterbegin",avHtml());if(ED||SEND)APP.insertAdjacentHTML("beforeend",ED?edHtml():sendHtml());if(LG)APP.insertAdjacentHTML("beforeend",lgHtml())}
+function setTabs(on){var n=document.getElementById("tabs");n.style.display=on?"flex":"none";document.body.classList.toggle("tabs",on);[].forEach.call(n.children,function(b){b.classList.toggle("on",!ST&&b.dataset.tab===TAB)})}
 
 function alHtml(){if(!AL||!AL.length)return"No archived weeks yet.";return AL.map(function(a){var p=a.total?Math.round(a.completed/a.total*100):0;return'<div class="it2" data-av="'+a.id+'"><span class="wk">Week of '+esc(fdate(a.week_start))+'</span><span class="m">'+a.completed+'/'+a.total+' · '+p+'%</span></div>'}).join("")}
 function alist(){return rpc("list_archives",{p_code:getCode()}).then(function(r){AL=r;var el=document.getElementById("alist");if(el)el.innerHTML=alHtml()}).catch(function(){var el=document.getElementById("alist");if(el&&AL===null)el.textContent="Couldn't load the archive (offline?)."})}
@@ -443,15 +447,70 @@ function nx(){if(!SOUT.length){flushSends.b=false;return loadGoals()}return rpc(
 return nx()}
 function sendDel(cid){if(!confirm("Remove this send?"))return;rpc("delete_send",{p_code:getCode(),p_client_id:cid}).then(loadGoals).catch(function(){toast("Couldn’t remove it. Check your connection.")})}
 
-document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;XK=null;ED=null;SEND=null;render();window.scrollTo(0,0);if(TAB==="workouts")loadCat();if(TAB==="goals")loadGoals()});
+document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;XK=null;ST=false;ED=null;SEND=null;render();window.scrollTo(0,0);if(TAB==="workouts")loadCat();if(TAB==="goals")loadGoals()});
 function kbHide(on){document.body.classList.toggle("kb",on)}
 document.addEventListener("focusin",function(e){if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))kbHide(true)});
 document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;kbHide(!!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))},50)});
 APP.addEventListener("input",function(e){if(e.target.id==="wq"){WQ=e.target.value;var el=document.getElementById("wlist");if(el)el.innerHTML=wlistHtml()}});
 APP.addEventListener("change",function(e){if(e.target.id==="sgr"&&SEND)SEND.grade=e.target.value;if(e.target.id==="sdt"&&SEND)SEND.date=e.target.value});
+
+ICON.person='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';
+function ini(n){n=(n||"").trim();if(!n)return"";var p=n.split(/\s+/);return(p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase()}
+function avInner(){var i=ini(NAME);return i?esc(i):ICON.person}
+function avHtml(){return'<button class="avb'+(ini(NAME)?"":" g")+'" data-st="1" aria-label="Settings">'+avInner()+'</button>'}
+function drawSettings(){var h='<div id="ptr"></div><div class="ph"><button class="back" data-stx="1" aria-label="Back">'+ICON.back+'</button><div class="pn">Settings</div><span style="width:48px;flex:none"></span></div>';
+h+='<div style="display:flex;justify-content:center;margin:14px 0 12px"><div class="avb big'+(ini(NAME)?"":" g")+'">'+avInner()+'</div></div>';
+h+='<div class="card"><b>Profile</b><label class="sub" for="stn" style="display:block;margin:8px 0 0">Name</label><div class="row"><input id="stn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" value="'+esc(NAME)+'"><button class="b" data-ac="name">Save</button></div></div>';
+if(ACCT){h+='<div class="card"><b>Account</b><div class="st">Signed in as <b>'+esc(ACCT.email)+'</b></div><div class="st" id="bst">'+esc(BST||"Your logs save to the cloud as you finish workouts.")+'</div><div class="row"><button class="b" id="bnow">Back up now</button><button class="b" data-ac="out">Sign out</button></div></div>'}
+else{h+='<div class="card"><b>Account</b><div class="st" id="bst">'+esc(BST||"Not signed in. Your data is saved under the code below on this phone.")+'</div><div class="st">Sign in with your email to link this data to you. Then you can restore it on any phone.</div><div class="row"><button class="b" data-ac="signin" style="background:var(--pri);color:var(--onpri);border-color:var(--pri)">Sign in or create account</button></div><div class="row"><button class="b" id="bnow">Back up now</button></div></div>'}
+h+='<div class="card"><b>Sync code</b><div class="row"><input id="bcode" readonly aria-label="Your sync code" value="'+esc(getCode())+'"><button class="b" id="bcopy">Copy</button></div><div class="st">This code is the key to your data. '+(ACCT?'Your account remembers it for you.':'Save it somewhere safe.')+'</div><div class="row"><input id="brin" placeholder="Paste a sync code to restore"><button class="b" id="brest">Restore</button></div></div>';
+APP.innerHTML=h}
+function lgHtml(){var L=LG,b='<div class="ovl"><div class="sheet">';
+if(L.step==="email")return b+'<div class="pn" style="text-align:left">Sign in</div><div class="sub" style="margin:4px 0 8px">Enter your email. We will send a link that signs you in. New here? The same step creates your account.</div><label class="sub" for="lem" style="display:block">Email</label><input id="lem" class="sq" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com" value="'+esc(L.email||"")+'" style="margin-bottom:0">'+(L.err?'<div class="msg er">'+esc(L.err)+'</div>':"")+'<div class="btns"><button class="bt" data-ac="lx">Cancel</button><button class="bt pri" data-ac="send">Send link</button></div></div></div>';
+if(L.step==="busy")return b+'<div class="pn" style="text-align:left">Sending…</div><div class="sub">One moment.</div></div></div>';
+if(L.step==="wait")return b+'<div class="pn" style="text-align:left">Check your email</div><div class="sub" style="margin:4px 0 8px">We sent a sign-in link to <b>'+esc(L.email)+'</b>. Open it on this phone, then come back here. This screen finishes by itself.</div><div class="msg mut">Waiting for you to tap the link…</div><div class="btns"><button class="bt" data-ac="lx">Cancel</button><button class="bt" data-ac="send">Send again</button></div></div></div>';
+if(L.step==="restore"){var r=L.res;return b+'<div class="pn" style="text-align:left">Restore your data?</div><div class="sub" style="margin:4px 0 8px">This account has <b>'+(r.weeks||0)+(r.weeks===1?" week":" weeks")+'</b> of history ('+(r.logs||0)+' logs). This phone has '+(r.local_logs||0)+' workouts logged under a different code. Nothing is deleted either way.</div><div class="btns" style="flex-direction:column"><button class="bt pri" data-ac="ry">Use my account data</button><button class="bt" data-ac="rn">Keep this phone separate (stay signed out)</button></div></div></div>'}
+return b+'<div class="pn" style="text-align:left">Sign-in problem</div><div class="sub" style="margin:4px 0 8px">'+esc(L.msg||"Something went wrong.")+'</div><div class="btns"><button class="bt pri" data-ac="lx">Close</button></div></div></div>'}
+function rid32(){return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+function lsend(){var el=document.getElementById("lem"),em=((el&&el.value)||(LG&&LG.email)||"").trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){LG={step:"email",email:em,err:"Enter a valid email address."};render();return}
+var rid=rid32();LG={step:"busy",email:em};render();
+rpc("register_login",{p_rid:rid,p_code:getCode(),p_name:NAME||null}).then(function(){var ru=location.origin+location.pathname+"?r="+rid;return fetch(SB_URL+"/auth/v1/otp?redirect_to="+encodeURIComponent(ru),{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:em,create_user:true})})}).then(function(r){
+if(r.ok){LG={step:"wait",email:em,rid:rid};clearInterval(LPT);LPT=setInterval(lpoll,3000);render();return}
+LG={step:"email",email:em,err:r.status===429?"Too many emails. Wait a minute and try again.":"Couldn't send the email. Check the address and try again."};render()}).catch(function(){LG={step:"email",email:em,err:"No connection. Try again."};render()})}
+function lpoll(){if(!LG||LG.step!=="wait"){clearInterval(LPT);return}
+rpc("poll_login",{p_rid:LG.rid}).then(function(r){if(!LG||LG.step!=="wait"||!r)return;
+if(r.status==="done"){clearInterval(LPT);if(r.mode==="restore"){LG={step:"restore",res:r}}else{accSet(r);LG=null;toast("Signed in");loadAll()}render()}
+else if(r.status==="error"){clearInterval(LPT);LG={step:"err",msg:r.error==="claimed"?"That sync code is already linked to another account.":"Sign-in failed. Try again."};render()}
+else if(r.status==="expired"){clearInterval(LPT);LG={step:"email",email:LG.email,err:"The link expired. Send a new one."};render()}}).catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)lpoll()});
+function accSet(r){ACCT={email:r.email,name:r.name||null};jset("climbAcct",ACCT);if(r.name){NAME=r.name;jset("climbName",NAME)}else if(NAME){rpc("set_account_name",{p_code:getCode(),p_name:NAME}).catch(function(){NPEND=true;jset("climbNamePend",true)})}}
+function loadAccount(){if(!ACCT)return Promise.resolve();var c=getCode(),before=JSON.stringify([ACCT,NAME]);
+var pr=(NPEND&&NAME)?rpc("set_account_name",{p_code:c,p_name:NAME}).then(function(){NPEND=false;jset("climbNamePend",false)}):rpc("get_account",{p_code:c}).then(function(a){if(!a){ACCT=null;jset("climbAcct",null);return}ACCT={email:a.email,name:a.name};jset("climbAcct",ACCT);if(a.name&&a.name!==NAME){NAME=a.name;jset("climbName",NAME)}});
+return pr.catch(function(){}).then(function(){var ae=document.activeElement;if(!P&&!LG&&before!==JSON.stringify([ACCT,NAME])&&!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))render()})}
+function nameSave(){var el=document.getElementById("stn"),v=((el&&el.value)||"").trim().slice(0,40);NAME=v;jset("climbName",v);
+if(ACCT){NPEND=true;jset("climbNamePend",true);rpc("set_account_name",{p_code:getCode(),p_name:v}).then(function(){NPEND=false;jset("climbNamePend",false);toast("Name saved")}).catch(function(){toast("Saved on this phone. It will sync later.")})}else toast("Name saved");render()}
+function restoreAcct(){var r=LG.res;try{localStorage.setItem(CK,r.code)}catch(e){}
+accSet(r);rpc("load_backup",{p_code:r.code}).then(function(rows){var dd=rows&&rows[0]&&rows[0].data;S={v:3,prog:(dd&&dd.prog)||{step:0,clean:0,hist:[]}};jset(KEY,S)},function(){}).then(function(){AL=null;LG=null;HIST={};CAT=null;GOALS=null;toast("Restored your account data");render();loadAll()})}
+function acAct(a){if(a==="name")nameSave();else if(a==="signin"){LG={step:"email",email:""};render()}
+else if(a==="send")lsend();else if(a==="lx"){clearInterval(LPT);LG=null;render()}
+else if(a==="ry")restoreAcct();else if(a==="rn"){LG=null;toast("Staying signed out");render()}
+else if(a==="out"){if(!confirm("Sign out? Your workouts stay on this phone and in the cloud."))return;ACCT=null;jset("climbAcct",null);toast("Signed out");render()}}
+function landing(){var q=new URLSearchParams(location.search),rid=q.get("r"),hp=new URLSearchParams(location.hash.replace(/^#/,"")),tok=hp.get("access_token"),er=hp.get("error_description");
+document.getElementById("tabs").style.display="none";
+function show(t,m){APP.innerHTML='<div class="card" style="margin-top:40px;text-align:center"><b>'+t+'</b><div class="st" style="margin-top:8px">'+m+'</div></div>'}
+try{history.replaceState(null,"",location.pathname)}catch(e){}
+if(!tok){show("Sign-in link problem",esc(er||"This link is invalid or has expired. Go back to the app and send a new one."));return}
+show("Signing you in…","One moment.");
+fetch(SB_URL+"/rest/v1/rpc/complete_login",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({p_rid:rid})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok)show("You are signed in","Go back to the Climb + Lift app on your home screen. It finishes signing in by itself. You can close this tab.");
+else show("Couldn't finish sign-in",j&&j.error==="claimed"?"That sync code is already linked to another account.":"This link expired. Send a new one from the app.")}).catch(function(){show("No connection","Check your connection and open the link again.")})}
 APP.addEventListener("click",function(e){var t=e.target.closest("button,[data-day],[data-av],[data-ps],[data-ex],a");if(!t)return;if(t.tagName==="A")return;var d=t.dataset,id=t.id;
-if(d.tab){TAB=d.tab;XK=null;ED=null;SEND=null;render();window.scrollTo(0,0);return}
+if(d.tab){TAB=d.tab;XK=null;ST=false;ED=null;SEND=null;render();window.scrollTo(0,0);return}
 if(d.day!==undefined){OPEN=OPEN===+d.day?-1:+d.day;render();return}
+if(d.st){ST=true;XK=null;render();window.scrollTo(0,0);return}
+if(d.stx){ST=false;render();window.scrollTo(0,0);return}
+if(d.ac){acAct(d.ac);return}
 if(d.xb){XK=null;render();window.scrollTo(0,0);return}
 if(d.ex){openEx(d.ex);return}
 if(d.chip){WC=d.chip;render();return}
@@ -484,15 +543,14 @@ var dd=r[0].data||{};S={v:3,prog:dd.prog||{step:0,clean:0,hist:[]}};try{localSto
 
 (function(){var y0=null,pull=0,busy=false,TH=44;
 function setH(h,t){var e=document.getElementById("ptr");if(!e)return;e.style.height=h+"px";if(t!=null)e.textContent=t}
-document.addEventListener("touchstart",function(e){if(busy||P||ED||SEND||(window.scrollY||0)>0||(e.target.closest&&e.target.closest("input,select,.ovl"))){y0=null;return}y0=e.touches[0].clientY;pull=0},{passive:true});
+document.addEventListener("touchstart",function(e){if(busy||P||ED||SEND||LG||(window.scrollY||0)>0||(e.target.closest&&e.target.closest("input,select,.ovl"))){y0=null;return}y0=e.touches[0].clientY;pull=0},{passive:true});
 document.addEventListener("touchmove",function(e){if(y0==null)return;var dy=e.touches[0].clientY-y0;if(dy<=0||(window.scrollY||0)>0){if(pull){setH(0,"");pull=0}return}
 pull=Math.min(84,dy*0.5);if(e.cancelable)e.preventDefault();setH(pull,pull>=TH?"Release to refresh":"Pull to refresh")},{passive:false});
 document.addEventListener("touchend",function(){if(y0==null)return;y0=null;if(pull>=TH){busy=true;setH(44,"Refreshing\u2026");doRefresh().then(function(){busy=false})}else if(pull){setH(0,"")}pull=0});
 window.doRefresh=doRefresh;
 function doRefresh(){return loadAll().then(function(){if(XK)loadHist(XK);toast(PLANERR?"Couldn't refresh. Check your connection.":"Updated")})}
 })();
-render();
-loadAll();
+if((new URLSearchParams(location.search)).get("r")&&/access_token|error/.test(location.hash)){landing()}else{render();loadAll()}
 if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 </script>
 </body>
