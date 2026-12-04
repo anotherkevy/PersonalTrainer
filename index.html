@@ -107,6 +107,7 @@ main>h1{padding-right:56px}
 #tabs button.on{color:var(--lift)}
 #tabs svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 body.tabs main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+main{min-height:calc(100vh + 2px);min-height:calc(100dvh + 2px)}
 body.kb #tabs{display:none!important}
 body.kb.tabs main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 body.tabs #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -219,7 +220,6 @@ h+='<div class="sum"><div class="stat"><b>'+dn+'/'+tot+'</b><span>Workouts done<
 if(!PLAN.length)h+='<div class="card mut">'+(PLANERR?"Couldn't load your plan. Check your connection and reopen the app.":"Loading your plan…")+'</div>';
 for(var d=0;d<7;d++){var rows=dayRows(d);if(!rows.length)continue;var cat=rows.some(function(r){return r.category==="lift"})?"lift":rows.some(function(r){return r.category==="climb"})?"climb":"rest",op=OPEN===d;
 h+='<div class="dx '+cat+(op?" open":"")+'"><div class="hd" data-day="'+d+'" role="button" aria-expanded="'+op+'"><span class="nm">'+NAMES[d]+'</span><span class="lb">'+esc(rows[0].day_label)+(d===td?'<span class="tag">Today</span>':"")+'</span><span class="pg">'+doneCount(rows)+'/'+rows.length+'</span><span class="chev">'+(op?ICON.up:ICON.down)+'</span></div>'+(op?'<div class="tray">'+rows.map(wcard).join("")+'</div>':"")+'</div>'}
-h+='<div class="card" id="ar"><b>Weekly archive</b><div class="st">Save a week&rsquo;s plan and what you logged, then read or restore it later.</div><div class="row"><label for="awk" class="mut">Week starting</label><input type="date" id="awk" value="'+ymd(wk)+'"><button class="b" id="afin">Archive this week</button></div><div id="alist" class="st">'+(AL===null?"Loading archive…":alHtml())+'</div><div id="aview" style="display:none"></div></div>';
 APP.innerHTML=h}
 function initAudio(){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A()}if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){try{if(AC){[0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
@@ -287,7 +287,7 @@ return next()}
 function refreshLogs(){var wk=ymd(monOf(new Date())),code=getCode();return Promise.all([rpc("get_week_logs",{p_code:code,p_week:wk}),rpc("get_last_sets",{p_code:code})]).then(function(r){WL=r[0]||[];if(!OUT.length){var m={};(r[1]||[]).forEach(function(x){m[x.exercise_key||x.plan_exercise_id]={f:x.finished_at,sets:x.sets}});LAST=m;jset(LKK,m)}if(!P)render();loadCat();loadGoals()}).catch(function(){})}
 function loadAll(){var wk=ymd(monOf(new Date()));
 return Promise.all([rpc("get_week_plan",{p_week:wk}).then(function(w){PLAN=(w&&w.items)||[];WKINFO=w;jset(PK,PLAN);PLANERR=false}).catch(function(){PLANERR=true}),
-rpc("get_exercise_types",{}).then(function(t){var m={};(t||[]).forEach(function(x){m[x.key]=x});TYPES=m;jset(TK,m)}).catch(function(){})]).then(function(){if(!P)render();return OUT.length?flush():refreshLogs()}).then(function(){alist();flushSends();loadAccount()})}
+rpc("get_exercise_types",{}).then(function(t){var m={};(t||[]).forEach(function(x){m[x.key]=x});TYPES=m;jset(TK,m)}).catch(function(){})]).then(function(){if(!P)render();return OUT.length?flush():refreshLogs()}).then(function(){flushSends();loadAccount()})}
 function render(){if(P){setTabs(false);drawPlay();return}setTabs(true);if(ST)drawSettings();else if(XK)drawEx();else if(TAB==="workouts")drawWorkouts();else if(TAB==="goals")drawGoals();else renderWeek();if(!ST&&!XK)APP.insertAdjacentHTML("afterbegin",avHtml());if(ED||SEND)APP.insertAdjacentHTML("beforeend",ED?edHtml():sendHtml());if(LG)APP.insertAdjacentHTML("beforeend",lgHtml())}
 function setTabs(on){var n=document.getElementById("tabs");n.style.display=on?"flex":"none";document.body.classList.toggle("tabs",on);[].forEach.call(n.children,function(b){b.classList.toggle("on",!ST&&b.dataset.tab===TAB)})}
 
