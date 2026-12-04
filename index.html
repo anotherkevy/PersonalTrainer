@@ -92,7 +92,13 @@ body{overscroll-behavior-y:contain}
 .dx{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--rest);border-radius:12px;margin-bottom:10px;overflow:hidden}
 .dx.climb{border-left-color:var(--climb)}.dx.lift{border-left-color:var(--lift)}
 .dx .hd{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.dx .nm{font-weight:600;width:40px}.dx .lb{flex:1;min-width:0;font-size:14px}.dx .pg{font-size:13px;color:var(--mut)}.dx .chev{display:inline-flex;color:var(--mut)}
+.dx{--tc:var(--rest)}.dx.climb{--tc:var(--climb)}.dx.lift{--tc:var(--lift)}
+.dx.today{border-color:var(--tc);border-left-color:var(--tc);box-shadow:0 0 0 1px var(--tc) inset}
+.dx .hd{display:block;min-height:78px;padding:14px 14px 12px}.dx .hd:active{background:var(--bg)}
+.dx .r1{display:flex;align-items:center;gap:8px}.dx .nm{font-weight:700;font-size:19px;width:auto}.dx .tag.tdy{margin-left:0;background:var(--tc);color:#fff;font-weight:700}
+.dx .chev{display:inline-flex;color:var(--mut);margin-left:auto;padding:6px;margin-right:-6px}.dx .chev svg{width:26px;height:26px}
+.dx .lb{font-size:15px;margin-top:2px}.dx .pbar{height:6px;border-radius:3px;background:var(--bd);margin-top:9px;overflow:hidden}.dx .pbar u{display:block;height:100%;background:var(--ok);border-radius:3px}
+.dx .ps{font-size:12px;color:var(--mut);margin-top:5px}
 .tray{background:var(--bg);background:color-mix(in srgb,var(--lift) 7%,var(--bg));border-top:1px solid var(--bd);padding:8px;display:flex;flex-direction:column;gap:8px}
 .tray .wc,.wc{margin:0}
 .acts{display:flex;gap:16px}
@@ -219,7 +225,7 @@ var h='<div id="ptr"></div><h1>Climb + Lift</h1><div class="sub">Week of '+fdate
 h+='<div class="sum"><div class="stat"><b>'+dn+'/'+tot+'</b><span>Workouts done</span></div><div class="stat"><b>'+p+'%</b><span>This week</span></div></div><div class="bar"><i style="width:'+p+'%"></i></div>';
 if(!PLAN.length)h+='<div class="card mut">'+(PLANERR?"Couldn't load your plan. Check your connection and reopen the app.":"Loading your plan…")+'</div>';
 for(var d=0;d<7;d++){var rows=dayRows(d);if(!rows.length)continue;var cat=rows.some(function(r){return r.category==="lift"})?"lift":rows.some(function(r){return r.category==="climb"})?"climb":"rest",op=OPEN===d;
-h+='<div class="dx '+cat+(op?" open":"")+'"><div class="hd" data-day="'+d+'" role="button" aria-expanded="'+op+'"><span class="nm">'+NAMES[d]+'</span><span class="lb">'+esc(rows[0].day_label)+(d===td?'<span class="tag">Today</span>':"")+'</span><span class="pg">'+doneCount(rows)+'/'+rows.length+'</span><span class="chev">'+(op?ICON.up:ICON.down)+'</span></div>'+(op?'<div class="tray">'+rows.map(wcard).join("")+'</div>':"")+'</div>'}
+h+='<div class="dx '+cat+(op?" open":"")+(d===td?" today":"")+'"><div class="hd" data-day="'+d+'" role="button" aria-expanded="'+op+'"><div class="r1"><span class="nm">'+NAMES[d]+'</span>'+(d===td?'<span class="tag tdy">Today</span>':"")+'<span class="chev">'+(op?ICON.up:ICON.down)+'</span></div><div class="lb">'+esc(rows[0].day_label)+'</div><div class="pbar"><u style="width:'+Math.round(100*doneCount(rows)/Math.max(1,rows.length))+'%"></u></div><div class="ps">'+(doneCount(rows)===rows.length?"All done":doneCount(rows)?doneCount(rows)+" of "+rows.length+" done":rows.length+(rows.length===1?" workout":" workouts"))+'</div></div>'+(op?'<div class="tray">'+rows.map(wcard).join("")+'</div>':"")+'</div>'}
 APP.innerHTML=h}
 function initAudio(){try{if(!AC){var A=window.AudioContext||window.webkitAudioContext;AC=new A()}if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){try{if(AC){[0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
