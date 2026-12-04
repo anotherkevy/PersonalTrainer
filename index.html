@@ -583,7 +583,8 @@ function acAct(a){if(a==="name")nameSave();else if(a==="signin"){LG={step:"form"
 else if(a==="auth")lauth();else if(a==="mi"||a==="mu"){lform();LG.mode=a==="mu"?"up":"in";LG.err="";render()}else if(a==="pwshow"){lform();LG.show=!LG.show;render()}else if(a==="lx"){LG=null;render()}
 else if(a==="ry")restoreAcct();else if(a==="rn"){LG=null;toast("Staying signed out");render()}
 else if(a==="out"){if(!confirm("Sign out? Your workouts stay on this phone and in the cloud."))return;ACCT=null;jset("climbAcct",null);toast("Signed out");render()}}
-APP.addEventListener("click",function(e){var t=e.target.closest("button,[data-day],[data-av],[data-ps],[data-ex],a");if(!t)return;if(t.tagName==="A")return;var d=t.dataset,id=t.id;
+APP.addEventListener("click",function(e){if(e.target.classList&&e.target.classList.contains("ovl")){if(P){if(P.ask||P.prevAsk)keepGoing()}else if(ED){ED=null;render()}else if(SEND){SEND=null;render()}else if(LG&&LG.step!=="restore"&&!LG.busy){LG=null;render()}return}
+var t=e.target.closest("button,[data-day],[data-av],[data-ps],[data-ex],a");if(!t)return;if(t.tagName==="A")return;var d=t.dataset,id=t.id;
 if(d.tab){tabGo(d.tab);return}
 if(d.day!==undefined){OPEN=OPEN===+d.day?-1:+d.day;render();return}
 if(d.today){OPEN=(new Date().getDay()+6)%7;render();var te=document.querySelector(".dx.today");if(te)te.scrollIntoView({behavior:"smooth",block:"start"});return}
