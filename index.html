@@ -224,7 +224,7 @@ function wcard(r){var l=logOf(r.id),st=l?l.status:null,done=st==="completed",sub
 if(done)sub='<div class="ln" style="color:var(--ok)">Done \u00b7 '+(l.completed_sets||r.sets)+' of '+r.sets+' sets</div>';
 else if(st==="partial"){var pc=Math.min(100,Math.round((l.completed_sets||0)/r.sets*100));sub='<div class="ln" style="color:var(--warn)">'+(l.completed_sets||0)+' of '+r.sets+' sets \u00b7 partial</div><div class="pbar"><i style="width:'+pc+'%"></i></div>'}
 else sub='<div class="ln">Not started</div>';
-return'<div class="wc"><div class="b"><div class="nm"'+(done?' style="color:var(--mut)"':"")+'>'+esc(exName(r))+'</div>'+(done?"":'<div class="ln">'+esc(summ(r))+'</div>')+sub+(done?'':'<div class="acts"><button class="lk" data-quick="'+r.id+'">Log as planned</button></div>')+'</div>'+(done?'<div class="rc"><button class="ci" data-play="'+r.id+'" aria-label="Do again">'+IC_REDO+'</button><button class="ci" data-edit="'+r.id+'" aria-label="Details and edit">'+IC_INFO+'</button><span class="ck">'+ICON.check+'</span></div>':(l?'<div class="rc"><button class="ci" data-edit="'+r.id+'" aria-label="Details and edit">'+IC_INFO+'</button><button class="start" data-play="'+r.id+'" aria-label="Start '+esc(exName(r))+'">'+ICON.play+'Start</button></div>':'<button class="start" data-play="'+r.id+'" aria-label="Start '+esc(exName(r))+'">'+ICON.play+'Start</button>'))+'</div>'}
+return'<div class="wc"><div class="b"><div class="nm"'+(done?' style="color:var(--mut)"':"")+'>'+esc(exName(r))+'</div>'+(done?"":'<div class="ln">'+esc(summ(r))+'</div>')+sub+'</div>'+(done?'<div class="rc"><button class="ci" data-play="'+r.id+'" aria-label="Do again">'+IC_REDO+'</button><button class="ci" data-edit="'+r.id+'" aria-label="Details and edit">'+IC_INFO+'</button><span class="ck">'+ICON.check+'</span></div>':'<div class="rc"><button class="ci" data-edit="'+r.id+'" aria-label="Workout info">'+IC_INFO+'</button><button class="start" data-play="'+r.id+'" aria-label="Start '+esc(exName(r))+'">'+ICON.play+'Start</button></div>')+'</div>'}
 function doneCount(rows){return rows.filter(function(r){return stOf(r.id)==="completed"}).length}
 
 function progHtml(extra){var p=S.prog,L=LAD[p.step],rdy=p.clean>=2,last=p.step>=LAD.length-1;
@@ -383,14 +383,16 @@ function howSheet(k){var t=tOf(k);if(!t)return"";return'<div class="ovl"><div cl
 /* edit a logged workout */
 function stp2(i,f,val,ch){return'<span class="stp2'+(ch?" ch":"")+'"><button data-e="'+i+":"+f+':-" aria-label="Decrease">−</button><b>'+esc(val)+'</b><button data-e="'+i+":"+f+':+" aria-label="Increase">+</button></span>'}
 function repOut(r,s){var lo=r.reps,hi=r.reps_max||lo;return lo!=null&&(s.actual_reps<lo||s.actual_reps>hi)}
-function edOpen(id){var r=PLAN.find(function(x){return x.id==id}),l=logOf(id);if(!r||!l)return;ED={r:r,log:JSON.parse(JSON.stringify(l)),orig:JSON.parse(JSON.stringify(l.sets||[]))};render()}
-function edHtml(){var r=ED.r,L=ED.log,sets=L.sets||[];
+function edOpen(id){var r=PLAN.find(function(x){return x.id==id}),l=logOf(id);if(!r)return;ED={r:r,log:l?JSON.parse(JSON.stringify(l)):null,orig:l?JSON.parse(JSON.stringify(l.sets||[])):[]};render()}
+function edHtml(){var r=ED.r,L=ED.log;
+if(!L)return'<div class="ovl"><div class="sheet"><div class="pn" style="text-align:left">'+esc(exName(r))+'</div><div class="sub" style="margin:4px 0 12px">Planned: '+esc(summ(r))+'. Not logged yet.</div><div class="btns"><button class="bt" data-e="x">Close</button><button class="bt pri" data-e="mark">Mark as completed</button></div></div></div>';
+var sets=L.sets||[];
 var h='<div class="ovl"><div class="sheet" style="max-height:88vh;overflow:auto"><div class="pn" style="text-align:left">'+esc(L.exercise_name||exName(r))+'</div><div class="sub" style="margin:4px 0 6px">Fix what you actually did. Amber shows a change from the plan.</div>';var chg=false;
 sets.forEach(function(s,i){var o=(ED.orig||[])[i]||{},ch=o.actual_reps!==s.actual_reps||o.actual_secs!==s.actual_secs||Number(o.actual_weight)!==Number(s.actual_weight);if(ch)chg=true;var timed=s.actual_reps==null,pl=timed?(s.planned_secs!=null?s.planned_secs+"s":""):(s.planned_reps!=null?s.planned_reps+" reps":"");if(s.planned_weight!=null&&Number(s.planned_weight)!==0)pl+=(pl?" · ":"")+fmtNum(s.planned_weight)+" "+(s.unit||"lb");
 h+='<div class="er"><span>Set '+s.set_no+'<small>'+(pl&&ch?"plan "+esc(pl):"")+'</small></span><span class="ctl">'+stp2(i,timed?"s":"r",timed?s.actual_secs+"s":s.actual_reps,timed?s.actual_secs!==s.planned_secs:repOut(r,s));
 if(s.actual_weight!=null)h+=stp2(i,"w",fmtNum(s.actual_weight)+" "+(s.unit||"lb"),Number(s.actual_weight)!==Number(s.planned_weight));
 h+='</span></div>'});
-return h+'<div class="btns"><button class="bt" data-e="x">Cancel</button><button class="bt pri" data-e="save">'+(chg?"Save":"Done")+'</button></div></div></div>'}
+return h+(L.status==="completed"?"":'<button class="bt" data-e="mark" style="width:100%;margin-top:10px">Mark as completed</button>')+'<div class="btns"><button class="bt" data-e="x">Cancel</button><button class="bt pri" data-e="save">'+(chg?"Save":"Done")+'</button></div></div></div>'}
 function edBump(c){var a=c.split(":"),i=+a[0],f=a[1],sg=a[2]==="+"?1:-1,s=ED.log.sets[i],r=ED.r;if(!s)return;
 if(f==="r")s.actual_reps=Math.max(0,s.actual_reps+sg);
 else if(f==="s"){var s0=s.actual_secs,st=s0>=600?60:s0>=120?15:5;s.actual_secs=Math.max(1,s0+sg*st)}
@@ -573,7 +575,7 @@ if(d.chip){WC=d.chip;render();return}
 if(d.cm){CM[XK]=d.cm;render();return}
 if(d.more){HMORE=!HMORE;render();return}
 if(d.edit){edOpen(+d.edit);return}
-if(d.e){if(d.e==="save")edSave();else if(d.e==="x"){ED=null;render()}else edBump(d.e);return}
+if(d.e){if(d.e==="mark"){var mid=ED.r.id;ED=null;quickLog(mid)}else if(d.e==="save")edSave();else if(d.e==="x"){ED=null;render()}else edBump(d.e);return}
 if(d.send){sendOpen(d.send);return}
 if(d.sg){SEND.style=d.sg;render();return}
 if(d.sx){if(d.sx==="save")sendSave();else{SEND=null;render()}return}
