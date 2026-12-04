@@ -177,6 +177,7 @@ var S=jget(KEY,null);
 if(!S||S.v!==3){var old=jget("climbWeek5",null);S={v:3,prog:(old&&old.prog)||{step:0,clean:0,hist:[]}}}
 if(!S.prog)S.prog={step:0,clean:0,hist:[]};
 var PLAN=jget(PK,[]),LAST=jget(LKK,{}),OUT=jget(OK,[]),WL=[],AL=null,P=null,AC=null,WAKE=null,V={n:"week",dow:0},BST="",PLANERR=false,bt=null,flushing=false;
+
 var APP=document.getElementById("app");
 var OPEN=(new Date().getDay()+6)%7;
 var TK="climbTypes",CTK="climbCat",GK="climbGoals",SK="climbSendOut";
@@ -184,6 +185,13 @@ var TAB="home",XK=null,TYPES=jget(TK,{}),CAT=jget(CTK,null),GOALS=jget(GK,null),
 function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 var GRK="climbGetReady";function grSecs(){var v=jget(GRK,5);return[0,5,10,15].indexOf(v)>=0?v:5}
 var IC_REDO='<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>',IC_INFO='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+var OVK="climbOvr",OVR=jget(OVK,{});
+function wkKey(){return ymd(monOf(new Date()))}
+var OVF=["sets","reps","reps_max","target_secs","weight","updated_at","weight_is_estimate"];
+function ovApply(items){var o=OVR[wkKey()]||{};(items||[]).forEach(function(r){var v=o[r.id];if(v&&!r._b){r._b={};OVF.forEach(function(f){r._b[f]=r[f]});OVF.forEach(function(f){if(f in v)r[f]=v[f]})}})}
+function ovSet(r,v){var wk=wkKey();OVR[wk]=OVR[wk]||{};if(!r._b){r._b={};OVF.forEach(function(f){r._b[f]=r[f]})}var all={};OVF.forEach(function(f){all[f]=f in v?v[f]:r[f]});OVR[wk][r.id]=all;OVF.forEach(function(f){r[f]=all[f]});jset(OVK,OVR)}
+function ovReset(r){if(!r._b)return;OVF.forEach(function(f){r[f]=r._b[f]});delete r._b;var o=OVR[wkKey()];if(o)delete o[r.id];jset(OVK,OVR)}
+ovApply(PLAN);
 var NK="climbNotes",NOK="climbNoteOut",NOTES=jget(NK,{}),NOUT=jget(NOK,{}),NT=0,NFL=false;
 var IC_PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',IC_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',IC_PREV='<svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/></svg>',IC_NEXT='<svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg>',IC_NOTE='<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',IC_CV='<svg class="cv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 function noteOf(k){return NOTES[k]||""}
@@ -338,7 +346,7 @@ function next(){if(!OUT.length){flushing=false;return refreshLogs()}return rpc("
 return next()}
 function refreshLogs(){var wk=ymd(monOf(new Date())),code=getCode();return Promise.all([rpc("get_week_logs",{p_code:code,p_week:wk}),rpc("get_last_sets",{p_code:code})]).then(function(r){WL=r[0]||[];if(!OUT.length){var m={};(r[1]||[]).forEach(function(x){m[x.exercise_key||x.plan_exercise_id]={f:x.finished_at,sets:x.sets}});LAST=m;jset(LKK,m)}if(!P)render();loadCat();loadGoals()}).catch(function(){})}
 function loadAll(){var wk=ymd(monOf(new Date()));
-return Promise.all([rpc("get_week_plan",{p_week:wk}).then(function(w){PLAN=(w&&w.items)||[];WKINFO=w;jset(PK,PLAN);PLANERR=false}).catch(function(){PLANERR=true}),
+return Promise.all([rpc("get_week_plan",{p_week:wk}).then(function(w){PLAN=(w&&w.items)||[];WKINFO=w;jset(PK,PLAN);ovApply(PLAN);PLANERR=false}).catch(function(){PLANERR=true}),
 rpc("get_exercise_types",{}).then(function(t){var m={};(t||[]).forEach(function(x){m[x.key]=x});TYPES=m;jset(TK,m)}).catch(function(){})]).then(function(){if(!P)render();return OUT.length?flush():refreshLogs()}).then(function(){flushSends();loadAccount();loadNotes()})}
 function render(){if(P){setTabs(false);drawPlay();return}setTabs(true);if(ST)drawSettings();else if(XK)drawEx();else if(TAB==="workouts")drawWorkouts();else if(TAB==="goals")drawGoals();else renderWeek();if(!ST&&!XK)APP.insertAdjacentHTML("afterbegin",avHtml());if(ED||SEND)APP.insertAdjacentHTML("beforeend",ED?edHtml():sendHtml());if(LG)APP.insertAdjacentHTML("beforeend",lgHtml())}
 function setTabs(on){var n=document.getElementById("tabs");n.style.display=on?"flex":"none";document.body.classList.toggle("tabs",on);[].forEach.call(n.children,function(b){b.classList.toggle("on",!ST&&b.dataset.tab===TAB)})}
@@ -384,9 +392,15 @@ function howSheet(k){var t=tOf(k);if(!t)return"";return'<div class="ovl"><div cl
 /* edit a logged workout */
 function stp2(i,f,val,ch){return'<span class="stp2'+(ch?" ch":"")+'"><button data-e="'+i+":"+f+':-" aria-label="Decrease">−</button><b>'+esc(val)+'</b><button data-e="'+i+":"+f+':+" aria-label="Increase">+</button></span>'}
 function repOut(r,s){var lo=r.reps,hi=r.reps_max||lo;return lo!=null&&(s.actual_reps<lo||s.actual_reps>hi)}
-function edOpen(id){var r=PLAN.find(function(x){return x.id==id}),l=logOf(id);if(!r)return;ED={r:r,log:l?JSON.parse(JSON.stringify(l)):null,orig:l?JSON.parse(JSON.stringify(l.sets||[])):[]};render()}
+function edOpen(id){var r=PLAN.find(function(x){return x.id==id}),l=logOf(id);if(!r)return;ED={r:r,log:l?JSON.parse(JSON.stringify(l)):null,orig:l?JSON.parse(JSON.stringify(l.sets||[])):[]};if(!l)ED.pe={sets:r.sets,reps:r.reps,reps_max:r.reps_max,secs:r.target_secs,weight:r.weight==null?null:wFor(r,0)};render()}
 function edHtml(){var r=ED.r,L=ED.log;
-if(!L)return'<div class="ovl"><div class="sheet"><div class="pn" style="text-align:left">'+esc(exName(r))+'</div><div class="sub" style="margin:4px 0 12px">Planned: '+esc(summ(r))+'. Not logged yet.</div><div class="btns"><button class="bt" data-e="x">Close</button><button class="bt pri" data-e="mark">Mark as completed</button></div></div></div>';
+if(!L){var E=ED.pe,timed=isTimed(r),dirty=!!ED.pd;function pr(f,lab,val,ch){return'<div class="er"><span>'+lab+'</span><span class="ctl"><span class="stp2'+(ch?" ch":"")+'"><button data-e="p|'+f+'|-" aria-label="Decrease '+lab+'">\u2212</button><b>'+esc(val)+'</b><button data-e="p|'+f+'|+" aria-label="Increase '+lab+'">+</button></span></span></div>'}
+var h0='<div class="ovl"><div class="sheet" style="max-height:88vh;overflow:auto"><div class="pn" style="text-align:left">'+esc(exName(r))+'</div><div class="sub" style="margin:4px 0 6px">Not started. Change today\u2019s plan for this workout.</div>';
+h0+=pr("s","Sets",E.sets,E.sets!==r.sets&&!r._b);
+if(timed)h0+=pr("t","Time",E.secs+"s",false);else h0+=pr("r","Reps",E.reps_max&&E.reps_max!==E.reps?E.reps+"\u2013"+E.reps_max:E.reps,false);
+if(E.weight!=null)h0+=pr("w","Weight",fw(E.weight,r.weight_kind,r.unit),false);
+if(r._b)h0+='<button class="bt" data-e="preset" style="width:100%;margin-top:10px">Reset to original plan</button>';
+return h0+'<button class="bt" data-e="mark" style="width:100%;margin-top:10px">Mark as completed</button><div class="btns"><button class="bt" data-e="x">Close</button><button class="bt pri" data-e="psave">'+(dirty?"Save":"Done")+'</button></div></div></div>'}
 var sets=L.sets||[];
 var h='<div class="ovl"><div class="sheet" style="max-height:88vh;overflow:auto"><div class="pn" style="text-align:left">'+esc(L.exercise_name||exName(r))+'</div><div class="sub" style="margin:4px 0 6px">Fix what you actually did. Amber shows a change from the plan.</div>';var chg=false;
 sets.forEach(function(s,i){var o=(ED.orig||[])[i]||{},ch=o.actual_reps!==s.actual_reps||o.actual_secs!==s.actual_secs||Number(o.actual_weight)!==Number(s.actual_weight);if(ch)chg=true;var timed=s.actual_reps==null,pl=timed?(s.planned_secs!=null?s.planned_secs+"s":""):(s.planned_reps!=null?s.planned_reps+" reps":"");if(s.planned_weight!=null&&Number(s.planned_weight)!==0)pl+=(pl?" · ":"")+fmtNum(s.planned_weight)+" "+(s.unit||"lb");
@@ -394,6 +408,13 @@ h+='<div class="er"><span>Set '+s.set_no+'<small>'+(pl&&ch?"plan "+esc(pl):"")+'
 if(s.actual_weight!=null)h+=stp2(i,"w",fmtNum(s.actual_weight)+" "+(s.unit||"lb"),Number(s.actual_weight)!==Number(s.planned_weight));
 h+='</span></div>'});
 return h+(L.status==="completed"?"":'<button class="bt" data-e="mark" style="width:100%;margin-top:10px">Mark as completed</button>')+'<div class="btns"><button class="bt" data-e="x">Cancel</button><button class="bt pri" data-e="save">'+(chg?"Save":"Done")+'</button></div></div></div>'}
+function pApply(){var E=ED.pe,r=ED.r;ovSet(r,{sets:E.sets,reps:E.reps,reps_max:E.reps_max,target_secs:E.secs,weight:E.weight,updated_at:new Date().toISOString(),weight_is_estimate:false});toast("Plan updated")}
+function pBump(c){var a=c.split("|"),f=a[1],sg=a[2]==="+"?1:-1,E=ED.pe,r=ED.r;
+if(f==="s")E.sets=Math.max(1,E.sets+sg);
+else if(f==="r"){E.reps=Math.max(1,E.reps+sg);if(E.reps_max!=null)E.reps_max=Math.max(E.reps,E.reps_max+sg)}
+else if(f==="t"){var s0=E.secs,st=s0>=600?60:s0>=120?15:5;E.secs=Math.max(1,s0+sg*st)}
+else if(f==="w"){var w0=Number(E.weight),ws=r.unit==="kg"?2.5:(Math.abs(w0)<=20?2.5:5),w=w0+sg*ws;if(r.weight_kind!=="added")w=Math.max(0,w);E.weight=w}
+ED.pd=true;render()}
 function edBump(c){var a=c.split(":"),i=+a[0],f=a[1],sg=a[2]==="+"?1:-1,s=ED.log.sets[i],r=ED.r;if(!s)return;
 if(f==="r")s.actual_reps=Math.max(0,s.actual_reps+sg);
 else if(f==="s"){var s0=s.actual_secs,st=s0>=600?60:s0>=120?15:5;s.actual_secs=Math.max(1,s0+sg*st)}
@@ -576,7 +597,7 @@ if(d.chip){WC=d.chip;render();return}
 if(d.cm){CM[XK]=d.cm;render();return}
 if(d.more){HMORE=!HMORE;render();return}
 if(d.edit){edOpen(+d.edit);return}
-if(d.e){if(d.e==="mark"){var mid=ED.r.id;ED=null;quickLog(mid)}else if(d.e==="save")edSave();else if(d.e==="x"){ED=null;render()}else edBump(d.e);return}
+if(d.e){if(d.e==="mark"){var mid=ED.r.id;if(ED.pd)pApply();ED=null;quickLog(mid)}else if(d.e==="psave"){if(ED.pd)pApply();ED=null;render()}else if(d.e==="preset"){ovReset(ED.r);ED=null;toast("Plan reset");render()}else if(d.e.indexOf("p|")===0){pBump(d.e)}else if(d.e==="save")edSave();else if(d.e==="x"){ED=null;render()}else edBump(d.e);return}
 if(d.send){sendOpen(d.send);return}
 if(d.sg){SEND.style=d.sg;render();return}
 if(d.sx){if(d.sx==="save")sendSave();else{SEND=null;render()}return}
