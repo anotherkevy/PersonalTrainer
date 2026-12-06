@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Climb Week">
@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Climb + Lift Week Tracker</title>
-<style>
+<style>html,body,button,a,[data-day],[data-ex]{touch-action:manipulation;-webkit-text-size-adjust:100%}input,textarea,select{font-size:16px!important}
+
 :root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a63;--bd:#e3e0d6;--climb:#d9622b;--lift:#2f6f8f;--rest:#8a8a80;--ok:#3d8b4f;--warn:#a8650d;--pri:#1d1d1b;--onpri:#fff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--tx:#f0eee8;--mut:#a09f96;--bd:#35342f;--climb:#f08a54;--lift:#6fb3d4;--rest:#9a9a90;--ok:#6cc47f;--warn:#e0a458;--pri:#f0eee8;--onpri:#161614;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -623,6 +624,7 @@ rpc("load_backup",{p_code:c}).then(function(r){if(!r||!r.length){bset("No backup
 if(!confirm("Replace this device's progression with the backup from "+new Date(r[0].updated_at).toLocaleString()+"? Your logged workouts load from this code too."))return;
 var dd=r[0].data||{};S={v:3,prog:dd.prog||{step:0,clean:0,hist:[]}};try{localStorage.setItem(CK,c)}catch(x){}jset(KEY,S);AL=null;refreshLogs().then(function(){alist()});bset("Restored from backup");render()}).catch(function(){bset("Restore failed. Check the code and your connection.")});return}});
 
+["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()})});
 (function(){var sx=null,sy=0;
 document.addEventListener("touchstart",function(e){sx=null;var t=e.touches[0];if(e.touches.length!==1||t.clientX>window.innerWidth/3)return;if(e.target.closest&&e.target.closest("input,textarea,select,.ring,.card svg"))return;sx=t.clientX;sy=t.clientY},{passive:true});
 document.addEventListener("touchend",function(e){if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;if(dx>=70&&dy<dx*.6)goBack()},{passive:true});
